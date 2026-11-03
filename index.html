@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101415">
+  <title>FREQUENCY 404 — Find the Lost Signal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="noise-layer" aria-hidden="true"></div>
+  <main class="app">
+    <header class="masthead">
+      <a class="brand" href="#receiver" aria-label="Frequency 404, receiver"><span class="brand-mark">F<span class="small-four">404</span></span><span class="brand-desc">INTERACTIVE<br>EXPERIMENT 01</span></a>
+      <div class="header-right"><span class="live-dot"></span> SIGNAL LAB <span class="header-divider">/</span> FEEDBACK STUDY</div>
+    </header>
+    <section class="intro" aria-labelledby="mainTitle">
+      <div class="eyebrow"><span>01 / RADIO FREQUENCY EXPERIMENT</span><span>EST. 2026</span></div>
+      <h1 id="mainTitle">FREQUENCY <em>404</em><span class="title-period">.</span></h1>
+      <div class="intro-bottom"><p>Find the lost signal.</p><p class="intro-detail">ONE HIDDEN BROADCAST. TWO WAYS TO UNDERSTAND IT.</p></div>
+    </section>
+    <section class="experiment" id="receiver" aria-label="Radio receiver experiment">
+      <div class="experiment-top">
+        <div class="condition-group"><span class="field-label">FEEDBACK CONDITION</span><div class="segmented" role="group" aria-label="Feedback condition"><button id="conditionA" class="segment active" aria-pressed="true" type="button">A <span>BASIC</span></button><button id="conditionB" class="segment" aria-pressed="false" type="button">B <span>ENHANCED</span></button></div></div>
+        <div class="session-meta"><span class="field-label">RECEIVER STATUS</span><span class="session-value" id="receiverStatus"><i class="status-dot"></i> STANDBY</span></div>
+      </div>
+      <div class="radio-shell">
+        <div class="radio-topline"><span>F / 404</span><span>ANALOG SIGNAL RECEIVER <span class="serial">— SERIAL NO. 001</span></span><span>FM / STEREO</span></div>
+        <div class="radio-grid">
+          <div class="display-panel">
+            <div class="display-head"><span>FREQUENCY MONITOR</span><span id="displayMode">SEARCH MODE</span></div>
+            <div class="frequency-readout"><span id="frequencyValue" aria-live="off">96.5</span><span class="mhz">MHz</span></div>
+            <div class="wave-container"><canvas id="waveform" aria-label="Animated signal waveform" role="img"></canvas><div class="wave-grid" aria-hidden="true"></div></div>
+            <div class="frequency-scale" aria-hidden="true"><span>87.5</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+            <div class="track"><div id="trackFill" class="track-fill"></div><div id="trackNeedle" class="track-needle"></div></div>
+            <div class="display-footer"><span>FM BAND / 87.5–108.0</span><span id="signalText">NO SIGNAL DETECTED</span></div>
+          </div>
+          <div class="dial-panel">
+            <div class="dial-header">MANUAL TUNING <span>01</span></div>
+            <div class="dial-wrap"><div class="dial-halo"></div><div id="dial" class="dial" role="slider" tabindex="0" aria-label="Radio frequency" aria-valuemin="87.5" aria-valuemax="108" aria-valuenow="96.5" aria-valuetext="96.5 megahertz" aria-describedby="dialHelp"><div class="dial-center"><div class="dial-indicator"></div><div class="dial-inner"></div></div></div></div>
+            <div class="dial-bottom"><span>−</span><span>TUNE</span><span>+</span></div>
+            <div class="dial-adjust"><button id="decrease" type="button" aria-label="Decrease frequency by 0.1 megahertz">−</button><span>0.1 MHz / STEP</span><button id="increase" type="button" aria-label="Increase frequency by 0.1 megahertz">+</button></div>
+            <p id="dialHelp" class="dial-help">DRAG HORIZONTALLY · USE ← → KEYS</p>
+          </div>
+        </div>
+        <div class="diagnostics" id="diagnostics" hidden><div class="diagnostic-head"><span>LIVE SIGNAL DIAGNOSTICS</span><span class="diagnostic-id">ENHANCED FEEDBACK / B</span></div><div class="diagnostic-body"><div><div class="diagnostic-label">SIGNAL STRENGTH</div><div class="meter" role="progressbar" id="strengthMeter" aria-label="Signal strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meterFill"></div></div></div><div class="strength-number" id="strengthNumber">0%</div><div class="strength-word" id="strengthWord">WEAK</div></div></div>
+        <div class="radio-controls"><div class="primary-actions"><button id="powerButton" class="action primary" type="button"><span class="action-symbol">⏻</span><span id="powerText">START RECEIVER</span></button><button id="pauseButton" class="action" type="button" disabled>Ⅱ PAUSE</button><button id="resetButton" class="action" type="button">↺ RESET</button></div><button id="muteButton" class="sound-toggle" type="button" aria-pressed="false"><span id="muteIcon">◖))</span> <span id="muteText">SOUND ON</span></button></div>
+      </div>
+      <div class="feedback-row"><div class="feedback-icon" aria-hidden="true">↗</div><div><span class="field-label">SYSTEM RESPONSE</span><p id="feedbackMessage" role="status" aria-live="polite">Receiver standing by. Press START RECEIVER to begin.</p></div><span class="feedback-index">F/404 — 01</span></div>
+    </section>
+    <section class="about" aria-labelledby="aboutHeading"><div><span class="section-number">02 / THE EXPERIMENT</span><h2 id="aboutHeading">Can you read<br>the <em>invisible?</em></h2></div><div class="about-text"><p>The broadcast exists at one fixed frequency. Turn the dial and interpret what changes. The audio and waveform respond to your tuning.</p><p>Switch between A and B to compare the same receiver with and without an explicit signal-strength indicator. Switching conditions resets the trial to the same starting frequency.</p><div class="legend"><span><i class="legend-dot"></i> A — BASIC FEEDBACK</span><span><i class="legend-dot amber"></i> B — ENHANCED FEEDBACK</span></div></div></section>
+    <footer class="footer"><span>FREQUENCY 404 © 2026</span><span>INPUT → RULE → STATE → OUTPUT</span><span>DESIGNED TO BE UNDERSTOOD.</span></footer>
+  </main>
+</body>
+</html>
