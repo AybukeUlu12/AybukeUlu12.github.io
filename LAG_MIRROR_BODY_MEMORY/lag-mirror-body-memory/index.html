@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050914" />
+  <meta name="description" content="LAG MIRROR — an interactive experiment in movement, memory, and time." />
+  <title>LAG MIRROR — THE OTHER YOU</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar"><span class="eyebrow"><span class="signal-dot"></span> TEMPORAL STUDIES / 001</span><span class="top-right">AN EXPERIMENT IN BODY MEMORY <span class="top-cross">✳</span></span></header>
+    <section class="intro" aria-label="Introduction">
+      <div class="intro-kicker">A STUDY OF THE SELF THROUGH TIME <span>— 2026</span></div>
+      <h1>LAG<span class="outline">MIRROR</span><span class="title-period">.</span></h1>
+      <div class="intro-bottom"><p>THE OTHER YOU <span class="slash">/</span> YOUR REFLECTION REMEMBERS.</p><span class="edition">INTERACTIVE EXPERIENCE <span>№ 01</span></span></div>
+    </section>
+    <section class="stage-section" aria-label="Interactive mirror">
+      <div class="stage-head"><span><span class="mini-square"></span> THE OBSERVATION CHAMBER</span><span id="stageState">AWAITING INPUT</span><span id="clock">00:00.0</span></div>
+      <div class="stage" id="stage" tabindex="0" aria-label="Interactive stage. Drag to move the present figure, or use arrow keys. Use number keys 1 to 4 for poses and 0 for neutral.">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-corner tl" aria-hidden="true"></div><div class="stage-corner tr" aria-hidden="true"></div><div class="stage-corner bl" aria-hidden="true"></div><div class="stage-corner br" aria-hidden="true"></div>
+        <div class="stage-label stage-label-left"><span class="status-led"></span> SUBJECT / 01 <strong>THE PRESENT</strong></div>
+        <div class="stage-label stage-label-right"><span class="status-led past-led"></span> ECHO / 02 <strong id="echoLabel">THE PAST · −3.0s</strong></div>
+        <div class="stage-axis" aria-hidden="true">T&nbsp; I&nbsp; M&nbsp; E&nbsp;&nbsp; /&nbsp;&nbsp; S&nbsp; P&nbsp; A&nbsp; C&nbsp; E</div>
+        <div class="stage-message" id="stageMessage" aria-live="polite"><div class="message-index">01 / BEGIN</div><h2>MEET YOUR<br/><em>OTHER SELF.</em></h2><p>Move through space. Watch time move through you.</p><button class="begin-button" id="beginBtn" type="button">BEGIN EXPERIENCE <span aria-hidden="true">↗</span></button><span class="message-foot">NO CAMERA REQUIRED · NO DATA COLLECTED</span></div>
+        <div class="pause-overlay" id="pauseOverlay" hidden><span>TIME IS ON HOLD</span><strong>PAUSED<span class="blink">_</span></strong><small>RESUME TO CONTINUE</small></div>
+        <div class="stage-bottom"><span>INPUT <strong id="inputStatus">STANDBY</strong></span><span>POSE <strong id="poseStatus">NEUTRAL</strong></span><span>MEMORY <strong id="memoryStatus">EMPTY</strong></span></div>
+      </div>
+      <div class="stage-caption"><span>FIG 01 — A REFLECTION OUT OF SYNC</span><span>DRAG INSIDE THE FRAME TO MOVE <span aria-hidden="true">↗</span></span></div>
+    </section>
+    <section class="console" aria-label="Experience controls">
+      <div class="console-head"><span>EXPERIMENT CONTROLS</span><span>02 / INTERACT</span></div>
+      <div class="console-grid">
+        <div class="control-panel conditions"><div class="panel-label"><span>01</span> TEMPORAL CONDITION</div><div class="condition-options" role="group" aria-label="Temporal condition"><button type="button" id="conditionA" class="condition-button" aria-pressed="false"><span class="condition-number">A <span class="condition-mark">↗</span></span><span class="condition-title">REAL TIME</span><span class="condition-desc">INSTANT REFLECTION</span><span class="condition-time">0.0 <small>SEC</small></span></button><button type="button" id="conditionB" class="condition-button active" aria-pressed="true"><span class="condition-number">B <span class="condition-mark">↗</span></span><span class="condition-title">DELAYED</span><span class="condition-desc">A MEMORY REPLAYED</span><span class="condition-time">3.0 <small>SEC</small></span></button></div><p class="panel-note">Switching conditions restarts the experiment from the same initial state.</p></div>
+        <div class="control-panel gestures"><div class="panel-label"><span>02</span> BODY GESTURES <small>SELECT A POSE</small></div><div class="pose-grid"><button type="button" class="pose-button active" data-pose="neutral" aria-pressed="true"><span class="pose-key">0</span><span class="pose-symbol">↟</span><span>NEUTRAL</span></button><button type="button" class="pose-button" data-pose="raise" aria-pressed="false"><span class="pose-key">1</span><span class="pose-symbol">↗</span><span>RAISE HAND</span></button><button type="button" class="pose-button" data-pose="reach" aria-pressed="false"><span class="pose-key">2</span><span class="pose-symbol">↑</span><span>REACH UP</span></button><button type="button" class="pose-button" data-pose="open" aria-pressed="false"><span class="pose-key">3</span><span class="pose-symbol">↔</span><span>OPEN ARMS</span></button><button type="button" class="pose-button" data-pose="lean" aria-pressed="false"><span class="pose-key">4</span><span class="pose-symbol">⤴</span><span>LEAN</span></button></div><p class="panel-note">A pose stays active until you select another. Use keys 0–4.</p></div>
+        <div class="control-panel playback"><div class="panel-label"><span>03</span> TIME CONTROLS</div><div class="playback-buttons"><button type="button" id="pauseBtn" disabled>Ⅱ <span>PAUSE</span></button><button type="button" id="resetBtn">↺ <span>RESET</span></button></div><div class="live-meter"><div class="live-meter-head"><span>EXPERIMENT TIME</span><strong id="meterTime">00:00.0</strong></div><div class="meter-track"><div class="meter-fill" id="meterFill"></div></div><span class="meter-caption">TIME IS MEASURED IN ACTIONS, NOT SCORES.</span></div><p class="panel-note">Pause freezes time. Reset clears every memory.</p></div>
+      </div>
+    </section>
+    <footer class="footer"><div><span class="footer-star">✳</span> LAG MIRROR <span class="footer-dim">/ BODY MEMORY</span></div><p>YOUR BODY MOVES. YOUR PAST FOLLOWS.</p><span>DESIGNED FOR TEMPORALITY <span>© 2026</span></span></footer>
+  </main>
+</body>
+</html>
