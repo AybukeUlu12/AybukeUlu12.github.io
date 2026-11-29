@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-stage="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aybüke Ulu — My Digital Space</title>
+  <meta name="description" content="Aybüke Ulu's personal studio: a room by the sea where the day moves forward as you explore.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+  <script src="assets/site.js" defer></script>
+  <script type="module" src="assets/room.js"></script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Aybüke Ulu, home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Aybüke Ulu</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="menu">
+        <li><a href="#home" data-nav="home">Home</a></li>
+        <li><a href="#about" data-nav="about">About</a></li>
+        <li><a href="#projects" data-nav="projects">Projects</a></li>
+        <li><a href="#gallery" data-nav="gallery">Gallery</a></li>
+        <li><a href="#contact" data-nav="contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO: the studio room -->
+    <section id="home" class="hero page" aria-labelledby="hero-title">
+      <canvas id="room" aria-hidden="true"></canvas>
+      <div class="room-fallback" aria-hidden="true"></div>
+      <div id="room-label" class="room-label" hidden>
+        <strong></strong><span>Click to explore</span>
+      </div>
+
+      <div class="hero-text">
+        <p class="eyebrow">My Digital Space</p>
+        <h1 id="hero-title">Stay a while.<br>The day in my studio moves with you.</h1>
+        <p class="hero-sub">Look around and open a corner. Each one you explore moves the light from morning towards sunset.</p>
+        <p id="day-status" class="day-status" role="status" aria-live="polite">Morning in the studio · 0 of 4 corners explored</p>
+      </div>
+
+      <ul class="corners" aria-label="Corners of the studio">
+        <li><a href="#projects" data-room="projects"><span class="corner-obj">Desk</span><span class="corner-go">Projects</span></a></li>
+        <li><a href="#gallery" data-room="gallery"><span class="corner-obj">Photo wall</span><span class="corner-go">Gallery</span></a></li>
+        <li><a href="#about" data-room="about"><span class="corner-obj">Reading nook</span><span class="corner-go">About</span></a></li>
+        <li><a href="#contact" data-room="contact"><span class="corner-obj">Window sill</span><span class="corner-go">Contact</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="page" aria-labelledby="about-title">
+      <div class="wrap">
+        <p class="eyebrow">Reading nook</p>
+        <h2 id="about-title" tabindex="-1">About</h2>
+        <div class="about-grid">
+          <div class="about-text">
+            <p class="lead">I enjoy exploring new ideas, discovering different perspectives, and finding inspiration in the little details of everyday life.</p>
+            <p>As a New Media student, I’m interested in the intersection of design, visual storytelling, and digital experiences. Photography, experimenting with creative ideas, and turning what I learn into something new are all part of my process.</p>
+            <p>This is a little space where I bring together the things that inspire me, the things I create, and pieces of who I am.</p>
+          </div>
+          <ul class="interests" aria-label="Areas of interest">
+            <li>Design</li>
+            <li>Visual storytelling</li>
+            <li>Digital experiences</li>
+            <li>Photography</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="page" aria-labelledby="projects-title">
+      <div class="wrap">
+        <p class="eyebrow">Desk</p>
+        <h2 id="projects-title" tabindex="-1">Projects</h2>
+        <p class="section-intro">Everything I made in NMED 3203, Interactive Media Applications.</p>
+        <ul class="cards">
+          <li class="card">
+            <a href="frozenlake/">
+              <div class="thumb thumb-1" role="img" aria-label="Frozen Lake preview"></div>
+              <h3>Frozen Lake</h3>
+              <p>A lake where every ice tile breaks after you step on it. Temporality × Possibility.</p>
+            </a>
+          </li>
+          <li class="card">
+            <a href="lostconnection/">
+              <div class="thumb thumb-2" role="img" aria-label="Lost Connection preview"></div>
+              <h3>Lost Connection</h3>
+              <p>Two robots, one way out: a co-operative puzzle about time and sharing energy.</p>
+            </a>
+          </li>
+          <li class="card">
+            <a href="feedback/">
+              <div class="thumb thumb-3" role="img" aria-label="Frequency 404 preview"></div>
+              <h3>Frequency 404</h3>
+              <p>Tune a radio dial to find a hidden broadcast and compare two kinds of feedback.</p>
+            </a>
+          </li>
+          <li class="card">
+            <a href="LAG_MIRROR_BODY_MEMORY/lag-mirror-body-memory/">
+              <div class="thumb thumb-4" role="img" aria-label="Lag Mirror preview"></div>
+              <h3>Lag Mirror</h3>
+              <p>A reflection that replays your movements three seconds late.</p>
+            </a>
+          </li>
+          <li class="card">
+            <a href="nailstudio/">
+              <div class="thumb thumb-5" role="img" aria-label="Nail Studio preview"></div>
+              <h3>Nail Studio</h3>
+              <p>Design a set of nails while a consultant responds to, and remembers, your choices.</p>
+            </a>
+          </li>
+          <li class="card">
+            <a href="build-your-city/">
+              <div class="thumb thumb-6" role="img" aria-label="Build Your City preview"></div>
+              <h3>Build Your City</h3>
+              <p>Place houses, parks and roads on a grid, freely or within rules. An Agency experiment.</p>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="page" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <p class="eyebrow">Photo wall</p>
+        <h2 id="gallery-title" tabindex="-1">Gallery</h2>
+        <p class="section-intro">Little details of everyday life, as I see them. Photographs are on their way.</p>
+        <ul class="wall">
+          <li class="frame f-tall thumb-2"><span>Photo 1</span></li>
+          <li class="frame thumb-1"><span>Photo 2</span></li>
+          <li class="frame f-wide thumb-4"><span>Photo 3</span></li>
+          <li class="frame thumb-5"><span>Photo 4</span></li>
+          <li class="frame f-tall thumb-3"><span>Photo 5</span></li>
+          <li class="frame thumb-6"><span>Photo 6</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="page" aria-labelledby="contact-title">
+      <div class="wrap">
+        <p class="eyebrow">Window sill</p>
+        <h2 id="contact-title" tabindex="-1">Contact</h2>
+        <p class="section-intro">Leave a message in the bottle. I will read it when the tide brings it in.</p>
+        <ul class="contact-list">
+          <li><span>Email</span><a href="mailto:uluaybuke194@gmail.com">uluaybuke194@gmail.com</a></li>
+          <li><span>Instagram</span><a href="https://www.instagram.com/aybukkeulu/" rel="noopener">@aybukkeulu</a></li>
+          <li><span>LinkedIn</span><span class="plain">Aybüke Ulu</span></li>
+          <li><span>GitHub</span><a href="https://github.com/AybukeUlu12" rel="noopener">AybukeUlu12</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Aybüke Ulu</p>
+    <p class="credits">Built with <a href="https://threejs.org/" rel="noopener">Three.js</a> · Typeface DM Sans · NMED 3203 Interactive Media Applications lab</p>
+    <p class="footer-links">
+      <button type="button" id="reset-day">Start the day again</button>
+      <a href="#home">Back to top</a>
+    </p>
+  </footer>
+
+  <div id="veil" class="veil" aria-hidden="true"></div>
+</body>
+</html>
