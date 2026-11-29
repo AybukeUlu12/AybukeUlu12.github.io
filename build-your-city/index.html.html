@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build Your City — Agency Experiment</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="intro">
+      <p class="eyebrow">AN INTERACTIVE EXPERIENCE ABOUT AGENCY</p>
+      <h1>Build Your City<span class="period">.</span></h1>
+      <p class="subtitle">Your city. Your choices. Within the rules.</p>
+    </header>
+    <section class="workspace" aria-label="City designer">
+      <div class="topline">
+        <div>
+          <h2>City canvas</h2>
+          <p class="hint">Create your own city using houses, parks, and roads.</p>
+        </div>
+        <span class="grid-size">5 × 5 GRID</span>
+      </div>
+      <fieldset class="condition-switch">
+        <legend>Building condition</legend>
+        <div class="condition-options">
+          <label><input type="radio" name="condition" value="free"><span>A · Free Building</span></label>
+          <label><input type="radio" name="condition" value="restricted" checked><span>B · Restricted Building</span></label>
+        </div>
+      </fieldset>
+      <p class="condition-description" id="condition-description"></p>
+      <div id="city-grid" class="city-grid" role="group" aria-label="City grid, 5 rows and 5 columns"></div>
+      <div class="legend"><span><i class="legend-swatch open"></i> Available</span><span><i class="legend-swatch restricted"></i> Restricted ×</span><span><i class="legend-swatch filled"></i> Occupied</span></div>
+      <fieldset class="tools">
+        <legend>Choose a building</legend>
+        <div class="building-options">
+          <button type="button" class="building" data-building="house" aria-pressed="false"><span class="building-icon" aria-hidden="true">⌂</span><span>House</span></button>
+          <button type="button" class="building" data-building="park" aria-pressed="false"><span class="building-icon" aria-hidden="true">♣</span><span>Park</span></button>
+          <button type="button" class="building" data-building="road" aria-pressed="false"><span class="building-icon" aria-hidden="true">═</span><span>Road</span></button>
+        </div>
+        <p class="hint tool-hint">Select the same building again to cancel your selection.</p>
+      </fieldset>
+      <div class="actions"><button type="button" id="undo" class="secondary" disabled>↶ Undo</button><button type="button" id="reset" class="secondary">↻ Reset</button></div>
+      <div class="feedback" role="status" aria-live="polite" aria-atomic="true"><span aria-hidden="true" id="feedback-symbol">ⓘ</span><span id="feedback-text">Select a building to start designing your city.</span></div>
+    </section>
+    <footer>Every choice changes the city. Not every choice is allowed.</footer>
+  </main>
+</body>
+</html>
