@@ -23,10 +23,7 @@
 
   <!-- HEADER & NAVIGATION -->
   <header class="site-header">
-    <a class="brand" href="#home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">Aybüke Ulu</span>
-    </a>
+    <a class="brand" href="#home" aria-label="AU, Aybüke Ulu — home"><span class="brand-mark" aria-hidden="true">AU</span></a>
     <nav aria-label="Main">
       <ul class="menu">
         <li><a href="#home" data-nav="home">Home</a></li>
@@ -61,7 +58,7 @@
           <span class="tip"><strong>Come sit, let’s talk</strong><em>Armchair · Click to explore</em></span>
         </a>
       </div>
-      <div class="hero-text">
+      <div class="hero-card">
         <p class="eyebrow">My Digital Space</p>
         <h1 id="hero-title">Stay a while. <em>The day in my studio moves with you.</em></h1>
         <p class="hero-sub">Look around and choose an object. Every corner you explore carries the light from morning towards sunset.</p>
@@ -81,10 +78,12 @@
     <section id="about" class="section" aria-labelledby="about-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow"><span>01</span> Book and coffee</p>
-          <h2 id="about-title" tabindex="-1">About</h2>
+          <div>
+            <p class="eyebrow"><span>01</span> Book and coffee</p>
+            <h2 id="about-title" tabindex="-1">About</h2>
+          </div>
+          <p class="statement" data-words>I enjoy exploring new ideas, discovering different perspectives, and finding inspiration in the little details of everyday life.</p>
         </div>
-        <p class="statement" data-words>I enjoy exploring new ideas, discovering different perspectives, and finding inspiration in the little details of everyday life.</p>
         <div class="about-grid">
           <figure class="portrait" data-reveal>
             <div class="arch"><span>Portrait<br>coming soon</span></div>
@@ -93,12 +92,17 @@
           <div class="about-text">
             <p data-reveal>As a New Media student, I’m interested in the intersection of design, visual storytelling, and digital experiences. Photography, experimenting with creative ideas, and turning what I learn into something new are all part of my process.</p>
             <p data-reveal>This is a little space where I bring together the things that inspire me, the things I create, and pieces of who I am.</p>
-            <ol class="process" aria-label="How I work">
-              <li data-reveal><span>01</span><h3>Notice</h3><p>Photography keeps me looking at the little details.</p></li>
-              <li data-reveal><span>02</span><h3>Experiment</h3><p>I try creative ideas before I decide what works.</p></li>
-              <li data-reveal><span>03</span><h3>Transform</h3><p>I turn what I learn into something new.</p></li>
-            </ol>
+            <ul class="facts" data-reveal>
+              <li><strong>06</strong><span>interactive course projects</span></li>
+              <li><strong>04</strong><span>areas of interest</span></li>
+              <li><strong>01</strong><span>studio by the sea</span></li>
+            </ul>
           </div>
+          <ol class="process" aria-label="How I work">
+            <li data-reveal><span>01</span><h3>Notice</h3><p>Photography keeps me looking at the little details.</p></li>
+            <li data-reveal><span>02</span><h3>Experiment</h3><p>I try creative ideas before I decide what works.</p></li>
+            <li data-reveal><span>03</span><h3>Transform</h3><p>I turn what I learn into something new.</p></li>
+          </ol>
         </div>
       </div>
     </section>
@@ -107,8 +111,11 @@
     <section id="projects" class="section section-tint" aria-labelledby="projects-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow"><span>02</span> Computer</p>
-          <h2 id="projects-title" tabindex="-1">Projects</h2>
+          <div>
+            <p class="eyebrow"><span>02</span> Computer</p>
+            <h2 id="projects-title" tabindex="-1">Projects</h2>
+          </div>
+          <p class="section-lead">Three shelves of work: what I made in this course, in my other courses, and during my internship. <em>Drag sideways to browse.</em></p>
         </div>
       </div>
 
@@ -163,6 +170,31 @@
 
       <div class="rail" data-rail>
         <div class="wrap rail-head">
+          <h3 class="rail-title">Other projects <em>— from my other courses</em></h3>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 03</span>
+            <button type="button" data-rail-prev aria-label="Previous project">←</button>
+            <button type="button" data-rail-next aria-label="Next project">→</button>
+          </div>
+        </div>
+        <ul class="rail-track" tabindex="0" aria-label="Projects from other courses. Drag sideways or use the arrow keys.">
+          <li class="slide">
+            <div class="shot poster poster-soon"><span>Project<br><em>01</em></span></div>
+            <div class="slide-text"><span class="no">01</span><h4>Other project</h4><p>Coming soon.</p></div>
+          </li>
+          <li class="slide">
+            <div class="shot poster poster-soon"><span>Project<br><em>02</em></span></div>
+            <div class="slide-text"><span class="no">02</span><h4>Other project</h4><p>Coming soon.</p></div>
+          </li>
+          <li class="slide">
+            <div class="shot poster poster-soon"><span>Project<br><em>03</em></span></div>
+            <div class="slide-text"><span class="no">03</span><h4>Other project</h4><p>Coming soon.</p></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rail" data-rail>
+        <div class="wrap rail-head">
           <h3 class="rail-title">Internship <em>— work from my internship</em></h3>
           <div class="rail-tools">
             <span class="rail-count" data-rail-count>01 / 03</span>
@@ -191,13 +223,16 @@
     <section id="gallery" class="section" aria-labelledby="gallery-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow"><span>03</span> Photo wall</p>
-          <h2 id="gallery-title" tabindex="-1">Gallery</h2>
+          <div>
+            <p class="eyebrow"><span>03</span> Photo wall</p>
+            <h2 id="gallery-title" tabindex="-1">Gallery</h2>
+          </div>
+          <p class="section-lead">The little details of everyday life, <em>as I see them.</em></p>
         </div>
       </div>
       <div class="rail rail-gallery" data-rail>
         <div class="wrap rail-head">
-          <h3 class="rail-title">The little details of everyday life, <em>as I see them.</em></h3>
+          <h3 class="rail-title">Photographs <em>— drag sideways</em></h3>
           <div class="rail-tools">
             <span class="rail-count" data-rail-count>01 / 06</span>
             <button type="button" data-rail-prev aria-label="Previous photograph">←</button>
@@ -212,7 +247,6 @@
           <li class="photo photo-wide"><figure><div class="pic tone-5"></div><figcaption><span>05</span> Photograph coming soon</figcaption></figure></li>
           <li class="photo photo-tall"><figure><div class="pic tone-6"></div><figcaption><span>06</span> Photograph coming soon</figcaption></figure></li>
         </ul>
-        <p class="wrap rail-hint">Drag sideways →</p>
       </div>
     </section>
 
@@ -220,10 +254,12 @@
     <section id="contact" class="section section-tint" aria-labelledby="contact-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow"><span>04</span> Armchair</p>
-          <h2 id="contact-title" tabindex="-1">Contact</h2>
+          <div>
+            <p class="eyebrow"><span>04</span> Armchair</p>
+            <h2 id="contact-title" tabindex="-1">Contact</h2>
+          </div>
+          <p class="section-lead">Come sit by the window. <em>Let’s talk.</em></p>
         </div>
-        <p class="statement statement-small">Come sit by the window. <em>Let’s talk.</em></p>
         <a class="big-mail" href="mailto:uluaybuke194@gmail.com" data-reveal>uluaybuke194<wbr>@gmail.com <span aria-hidden="true">↗</span></a>
         <ul class="contact-list">
           <li data-reveal><span>Instagram</span><a href="https://www.instagram.com/aybukkeulu/" rel="noopener">@aybukkeulu</a></li>
@@ -237,7 +273,7 @@
   <!-- FOOTER -->
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <p class="footer-name">Aybüke Ulu</p>
+      <p class="footer-name">AU <span>Aybüke Ulu</span></p>
       <p>© 2026 Aybüke Ulu. All rights reserved.</p>
       <p class="credits">3D studio: <a href="https://threejs.org/" rel="noopener">Three.js</a> · Type: Instrument Serif, Manrope · NMED 3203 Interactive Media Applications lab</p>
       <p class="footer-links">
