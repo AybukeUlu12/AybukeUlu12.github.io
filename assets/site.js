@@ -31,8 +31,8 @@ const CONFIG = {
   LOOK_RANGE_Y: 0.8,          // how far the visitor can look up / down
   VEIL_SECONDS: 0.45,         // length of the soft pink-purple transition
 
-  COUNT_SCROLLING: true,      // reaching a section by scrolling also counts as exploring it
-  REMEMBER_VISIT: true        // keep the explored corners when the visitor comes back
+  COUNT_SCROLLING: false,     // true = reaching a section by scrolling also counts as exploring it
+  REMEMBER_VISIT: false       // true = keep the explored corners when the visitor comes back
 };
 window.CONFIG = CONFIG;
 
@@ -233,6 +233,36 @@ window.CONFIG = CONFIG;
     track.addEventListener("dragstart", event => event.preventDefault());
     refresh();
   });
+
+  // PROJECT CHOICE — clicking a project asks: open it, or see its code?
+  const choice = document.getElementById("choice");
+  if (choice && typeof choice.showModal === "function") {
+    document.querySelectorAll("a[data-code]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (event.defaultPrevented) return; // the card was being dragged
+        event.preventDefault();
+        document.getElementById("choice-title").textContent = link.querySelector("h4").textContent;
+        document.getElementById("choice-text").textContent = link.querySelector(".slide-text p").textContent;
+        document.getElementById("choice-live").href = link.href;
+        document.getElementById("choice-code").href = link.dataset.code;
+        choice.showModal();
+      });
+    });
+    choice.addEventListener("click", event => { if (event.target === choice) choice.close(); });
+  }
+
+  // The postcard leans towards the mouse.
+  if (!reduceMotion) {
+    document.querySelectorAll("[data-tilt]").forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const box = card.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - 0.5;
+        const y = (event.clientY - box.top) / box.height - 0.5;
+        card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    });
+  }
 
   document.getElementById("reset-day").addEventListener("click", () => {
     visited = [];
