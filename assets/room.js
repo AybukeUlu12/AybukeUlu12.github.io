@@ -473,7 +473,7 @@ function build() {
 
   // ---------- size, visibility, render loop ----------
   function resize() {
-    const width = hero.clientWidth, height = hero.clientHeight;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -524,7 +524,7 @@ function build() {
     camera.updateMatrixWorld();
 
     // labelled spots follow their objects
-    const width = hero.clientWidth, height = hero.clientHeight;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
     Object.keys(anchors).forEach(id => {
       const el = spotEls[id];
       if (!el) return;

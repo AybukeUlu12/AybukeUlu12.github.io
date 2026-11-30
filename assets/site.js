@@ -251,14 +251,15 @@ window.CONFIG = CONFIG;
     choice.addEventListener("click", event => { if (event.target === choice) choice.close(); });
   }
 
-  // The postcard leans towards the mouse.
+  // Cards lean towards the mouse (postcard in Contact, the two cards in About).
   if (!reduceMotion) {
     document.querySelectorAll("[data-tilt]").forEach(card => {
       card.addEventListener("pointermove", event => {
         const box = card.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
-        card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+        const base = Number(card.dataset.tiltBase) || 0; // the card's resting lean
+        card.style.transform = `perspective(1100px) rotate(${base}deg) rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
       });
       card.addEventListener("pointerleave", () => { card.style.transform = ""; });
     });
