@@ -1,56 +1,50 @@
 "use strict";
 /* =====================================================================
-   SITE.JS — the studio, the menu and the "day" that moves as you explore.
-   Library: GSAP (animation). If GSAP cannot load, the site still works,
-   only without the animated transitions.
+   SITE.JS — menu, sections, sideways rails and the "day" that moves as
+   you explore. The 3D room (assets/room.js) reads its rules from CONFIG.
+   If the 3D room cannot load, everything in this file still works.
    ===================================================================== */
 
 // CONFIG: every rule and number of the site lives here.
 const CONFIG = {
   // TEMPORALITY — the stages of the day.
-  // minVisits  = how many corners must be explored before this stage starts.
-  // sunsetMix  = how much of the sunset picture is shown (0 = morning, 1 = sunset).
+  // minVisits = how many corners must be explored before this stage starts.
   STAGES: [
-    { name: "Morning",     minVisits: 0, sunsetMix: 0,    accent: "#b84d78" },
-    { name: "Afternoon",   minVisits: 1, sunsetMix: 0.35, accent: "#2c6c9c" },
-    { name: "Golden hour", minVisits: 2, sunsetMix: 0.7,  accent: "#b3541a" },
-    { name: "Sunset",      minVisits: 3, sunsetMix: 1,    accent: "#6b4bb0" }
+    { name: "Morning",     minVisits: 0, accent: "#b84d78",
+      skyTop: "#8fc4ee", skyHorizon: "#f7e1e8", seaDeep: "#3f8fc4", seaShallow: "#a9d8ee",
+      sun: "#fff1e0", sunPower: 3.0, sunDir: [-0.55, 0.75, -0.6], ambient: "#fff6f2", ambientPower: 1.15, exposure: 1.05, lampOn: false },
+    { name: "Afternoon",   minVisits: 1, accent: "#2c6c9c",
+      skyTop: "#6fb3ea", skyHorizon: "#e2f1fa", seaDeep: "#2f84c0", seaShallow: "#8fcdea",
+      sun: "#fffaf0", sunPower: 3.4, sunDir: [0.15, 0.85, -0.55], ambient: "#ffffff", ambientPower: 1.2, exposure: 1.05, lampOn: false },
+    { name: "Golden hour", minVisits: 2, accent: "#b3541a",
+      skyTop: "#8fa9e0", skyHorizon: "#ffc98a", seaDeep: "#4f7fb8", seaShallow: "#f2b678",
+      sun: "#ffb057", sunPower: 3.2, sunDir: [0.3, 0.3, -0.9], ambient: "#ffe9cf", ambientPower: 1.0, exposure: 1.0, lampOn: false },
+    { name: "Sunset",      minVisits: 3, accent: "#6b4bb0",
+      skyTop: "#6f6bc4", skyHorizon: "#ff9a76", seaDeep: "#55509f", seaShallow: "#f0937a",
+      sun: "#ff7d4d", sunPower: 2.6, sunDir: [0.26, 0.13, -1], ambient: "#f3cfe0", ambientPower: 0.85, exposure: 0.98, lampOn: true }
   ],
   LIGHT_CHANGE_SECONDS: 2.5,  // how long the light takes to move to a new stage
 
-  // AGENCY — the objects the visitor can choose (position in % of the picture).
-  SPOTS: {
-    gallery:  { x: 13, y: 21 },
-    projects: { x: 13, y: 49 },
-    about:    { x: 61, y: 67 },
-    contact:  { x: 89, y: 61 }
-  },
-  ZOOM_SCALE: 2.4,            // how close the view moves towards a chosen object
-  ZOOM_SECONDS: 1.1,          // how long that movement takes
+  // AGENCY — looking around and choosing an object.
+  CAMERA_GLIDE_SECONDS: 1.6,  // how long the camera takes to reach the chosen object
+  LOOK_RANGE_X: 2.4,          // how far the visitor can look left / right
+  LOOK_RANGE_Y: 0.8,          // how far the visitor can look up / down
   VEIL_SECONDS: 0.45,         // length of the soft pink-purple transition
-  PARALLAX_PX: 14,            // how far the room follows the mouse
 
   COUNT_SCROLLING: true,      // reaching a section by scrolling also counts as exploring it
-  SEEN_WHEN_VISIBLE: 0.4,     // part of a section that must be on screen to count
   REMEMBER_VISIT: true        // keep the explored corners when the visitor comes back
 };
+window.CONFIG = CONFIG;
 
 (function () {
   const CORNERS = ["about", "projects", "gallery", "contact"];
   const STORAGE_KEY = "aybuke-studio-visited";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canHover = window.matchMedia("(hover: hover)").matches;
-  const gsap = window.gsap || null;
-  const animate = Boolean(gsap) && !reduceMotion;
 
   const root = document.documentElement;
+  root.classList.add("js");
   const hero = document.getElementById("home");
-  const scroller = document.getElementById("room-scroll");
-  const stageEl = document.getElementById("room-stage");
-  const inner = document.getElementById("room-inner");
-  const sunset = document.getElementById("room-sunset");
   const veil = document.getElementById("veil");
-  const dragHint = document.getElementById("drag-hint");
   const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
   const spots = Array.from(document.querySelectorAll("[data-spot]"));
   const statusEls = Array.from(document.querySelectorAll("[data-day-status]"));
@@ -75,13 +69,11 @@ const CONFIG = {
   }
 
   // OUTPUT: show the stage everywhere (room light, accent colour, header, menu, objects).
-  function applyStage(instant) {
+  function applyStage() {
     const index = stageIndex();
     const stage = CONFIG.STAGES[index];
     root.dataset.stage = String(index);
     root.style.setProperty("--accent", stage.accent);
-    if (animate && !instant) gsap.to(sunset, { opacity: stage.sunsetMix, duration: CONFIG.LIGHT_CHANGE_SECONDS, ease: "sine.inOut" });
-    else sunset.style.opacity = String(stage.sunsetMix);
     statusEls.forEach(el => { el.textContent = `${stage.name} · ${visited.length}/${CORNERS.length}`; });
     navLinks.forEach(link => {
       const seen = visited.includes(link.dataset.nav);
@@ -96,6 +88,7 @@ const CONFIG = {
       }
     });
     spots.forEach(spot => spot.classList.toggle("seen", visited.includes(spot.dataset.spot)));
+    document.dispatchEvent(new CustomEvent("studio:stage", { detail: { index } }));
   }
 
   // RULE: a corner counts once, however it was reached.
@@ -103,7 +96,7 @@ const CONFIG = {
     if (!CORNERS.includes(id) || visited.includes(id)) return;
     visited.push(id);
     save();
-    applyStage(false);
+    applyStage();
   }
 
   function jumpTo(id) {
@@ -114,23 +107,26 @@ const CONFIG = {
     if (heading) heading.focus({ preventScroll: true });
   }
 
-  // INPUT 1 — objects in the room: the view moves towards the object, then the section opens.
+  // INPUT 1 — objects in the room: the camera glides to the object, then the section opens.
   spots.forEach(spot => {
-    const id = spot.dataset.spot;
-    const place = CONFIG.SPOTS[id];
-    spot.style.left = place.x + "%";
-    spot.style.top = place.y + "%";
     spot.addEventListener("click", event => {
       event.preventDefault();
       if (busy) return;
+      const id = spot.dataset.spot;
       explore(id);
-      if (!animate) { jumpTo(id); return; }
+      const room = window.ROOM;
+      if (!room || reduceMotion) { jumpTo(id); return; }
       busy = true;
-      gsap.timeline({ onComplete: () => { busy = false; } })
-        .to(stageEl, { scale: CONFIG.ZOOM_SCALE, transformOrigin: `${place.x}% ${place.y}%`, duration: CONFIG.ZOOM_SECONDS, ease: "power2.inOut" })
-        .to(veil, { opacity: 1, duration: CONFIG.VEIL_SECONDS }, `-=${CONFIG.VEIL_SECONDS}`)
-        .add(() => { jumpTo(id); gsap.set(stageEl, { scale: 1 }); })
-        .to(veil, { opacity: 0, duration: CONFIG.VEIL_SECONDS });
+      const glide = CONFIG.CAMERA_GLIDE_SECONDS * 1000;
+      const fade = CONFIG.VEIL_SECONDS * 1000;
+      room.focus(id);
+      window.setTimeout(() => veil.classList.add("on"), Math.max(0, glide - fade));
+      window.setTimeout(() => {
+        jumpTo(id);
+        room.home(true);
+        veil.classList.remove("on");
+        busy = false;
+      }, glide + 60);
     });
   });
 
@@ -146,50 +142,103 @@ const CONFIG = {
           if (link.dataset.nav === entry.target.id) link.setAttribute("aria-current", "true");
           else link.removeAttribute("aria-current");
         });
+        if (CONFIG.COUNT_SCROLLING && !busy) explore(entry.target.id);
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
     [hero, ...CORNERS.map(id => document.getElementById(id))].forEach(section => here.observe(section));
 
-    if (CONFIG.COUNT_SCROLLING) {
-      const seen = new IntersectionObserver(entries => {
-        entries.forEach(entry => { if (entry.isIntersecting && !busy) explore(entry.target.id); });
-      }, { threshold: [0, CONFIG.SEEN_WHEN_VISIBLE], rootMargin: "-30% 0px -30% 0px" });
-      CORNERS.forEach(id => seen.observe(document.getElementById(id)));
-    }
+    // elements rise softly into place when they come on screen
+    const rise = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("in"); rise.unobserve(entry.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll("[data-reveal]").forEach(el => rise.observe(el));
+  } else {
+    document.querySelectorAll("[data-reveal]").forEach(el => el.classList.add("in"));
   }
 
-  // LOOKING AROUND
-  // Desktop: the room follows the mouse, and pans sideways when it is wider than the window.
-  // Touch: the room is dragged sideways with a finger (native scrolling).
-  function extraWidth() { return Math.max(0, scroller.scrollWidth - scroller.clientWidth); }
-  if (canHover) {
-    hero.addEventListener("pointermove", event => {
-      if (busy || event.pointerType !== "mouse") return;
-      const box = hero.getBoundingClientRect();
-      const nx = (event.clientX - box.left) / box.width;   // 0 = left edge, 1 = right edge
-      const ny = (event.clientY - box.top) / box.height;
-      const pan = nx * extraWidth();
-      if (animate) {
-        gsap.to(scroller, { scrollLeft: pan, duration: 0.9, ease: "power2.out", overwrite: true });
-        gsap.to(inner, { x: -(nx - 0.5) * CONFIG.PARALLAX_PX * 2, y: -(ny - 0.5) * CONFIG.PARALLAX_PX, duration: 0.8, ease: "power2.out", overwrite: true });
-      } else {
-        scroller.scrollLeft = pan;
-      }
+  // The big statement lights up word by word as it is scrolled through.
+  document.querySelectorAll("[data-words]").forEach(block => {
+    const words = block.textContent.trim().split(/\s+/);
+    block.setAttribute("aria-label", block.textContent.trim());
+    block.innerHTML = words.map(word => `<span class="w" aria-hidden="true">${word}</span>`).join(" ");
+    const spans = Array.from(block.querySelectorAll(".w"));
+    function update() {
+      const box = block.getBoundingClientRect();
+      const view = window.innerHeight;
+      const progress = reduceMotion ? 1 : Math.min(1, Math.max(0, (view * 0.85 - box.top) / (box.height + view * 0.3)));
+      spans.forEach((span, i) => span.classList.toggle("on", i / spans.length < progress));
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+
+  // SIDEWAYS RAILS — projects and gallery: drag, arrow buttons, arrow keys or swipe.
+  document.querySelectorAll("[data-rail]").forEach(rail => {
+    const track = rail.querySelector(".rail-track");
+    const items = Array.from(track.children);
+    const count = rail.querySelector("[data-rail-count]");
+    const prev = rail.querySelector("[data-rail-prev]");
+    const next = rail.querySelector("[data-rail-next]");
+    const two = n => String(n).padStart(2, "0");
+
+    function current() {
+      let best = 0, bestGap = Infinity;
+      items.forEach((item, i) => {
+        const gap = Math.abs(item.offsetLeft - items[0].offsetLeft - track.scrollLeft);
+        if (gap < bestGap) { bestGap = gap; best = i; }
+      });
+      return best;
+    }
+    function go(index) {
+      const i = Math.min(items.length - 1, Math.max(0, index));
+      track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    function refresh() {
+      const i = current();
+      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
+      if (count) count.textContent = `${two(atEnd ? items.length : i + 1)} / ${two(items.length)}`;
+      if (prev) prev.disabled = track.scrollLeft < 4;
+      if (next) next.disabled = atEnd;
+    }
+    if (prev) prev.addEventListener("click", () => go(current() - 1));
+    if (next) next.addEventListener("click", () => go(current() + 1));
+    track.addEventListener("scroll", refresh, { passive: true });
+    window.addEventListener("resize", refresh);
+    track.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight") { event.preventDefault(); go(current() + 1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); go(current() - 1); }
     });
-  }
-  function centreRoom() {
-    scroller.scrollLeft = extraWidth() / 2;
-    dragHint.hidden = canHover || extraWidth() < 40;
-  }
-  window.addEventListener("load", centreRoom);
-  window.addEventListener("resize", centreRoom);
-  centreRoom();
+
+    // mouse drag (touch screens already swipe natively)
+    let drag = null, moved = false;
+    track.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = { x: event.clientX, left: track.scrollLeft };
+      moved = false;
+    });
+    window.addEventListener("pointermove", event => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      if (Math.abs(dx) > 6) { moved = true; track.classList.add("dragging"); }
+      if (moved) track.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener("pointerup", () => {
+      if (!drag) return;
+      drag = null;
+      track.classList.remove("dragging");
+      if (moved) go(current());
+    });
+    track.addEventListener("click", event => { if (moved) { event.preventDefault(); moved = false; } }, true);
+    track.addEventListener("dragstart", event => event.preventDefault());
+    refresh();
+  });
 
   document.getElementById("reset-day").addEventListener("click", () => {
     visited = [];
     save();
-    applyStage(false);
+    applyStage();
   });
 
-  applyStage(true);
+  applyStage();
 })();

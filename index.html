@@ -9,8 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
   <script src="assets/site.js" defer></script>
+  <script type="module" src="assets/room.js"></script>
 </head>
 <body>
   <a class="skip" href="#about">Skip to content</a>
@@ -34,115 +40,148 @@
   </header>
 
   <main>
-    <!-- HERO: the studio -->
+    <!-- HERO: the 3D studio -->
     <section id="home" class="hero" aria-labelledby="hero-title">
-      <div id="room-scroll" class="room-scroll">
-        <div id="room-stage" class="room-stage">
-          <div id="room-inner" class="room-inner">
-            <img class="room-pic" src="assets/room-morning.webp" alt="A bright studio by the sea in the morning: a desk with a computer, a wall of photographs, a sofa with a coffee table and a yellow armchair by the window.">
-            <img id="room-sunset" class="room-pic room-sunset" src="assets/room-sunset.webp" alt="" aria-hidden="true">
-            <a class="spot" href="#gallery" data-spot="gallery" style="left:13%;top:21%">
-              <span class="dot" aria-hidden="true"></span>
-              <span class="tip"><strong>See through my eyes</strong><em>Photo wall · Click to explore</em></span>
-            </a>
-            <a class="spot" href="#projects" data-spot="projects" style="left:13%;top:49%">
-              <span class="dot" aria-hidden="true"></span>
-              <span class="tip"><strong>Explore my projects</strong><em>Computer · Click to explore</em></span>
-            </a>
-            <a class="spot" href="#about" data-spot="about" style="left:61%;top:67%">
-              <span class="dot" aria-hidden="true"></span>
-              <span class="tip"><strong>Get to know me</strong><em>Book and coffee · Click to explore</em></span>
-            </a>
-            <a class="spot" href="#contact" data-spot="contact" style="left:89%;top:61%">
-              <span class="dot" aria-hidden="true"></span>
-              <span class="tip"><strong>Come sit, let’s talk</strong><em>Armchair · Click to explore</em></span>
-            </a>
-          </div>
-        </div>
+      <canvas id="room" aria-hidden="true"></canvas>
+      <div class="spots">
+        <a class="spot" href="#gallery" data-spot="gallery" style="left:16%;top:30%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><strong>See through my eyes</strong><em>Photo wall · Click to explore</em></span>
+        </a>
+        <a class="spot" href="#projects" data-spot="projects" style="left:30%;top:56%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><strong>Explore my projects</strong><em>Computer · Click to explore</em></span>
+        </a>
+        <a class="spot" href="#about" data-spot="about" style="left:58%;top:62%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><strong>Get to know me</strong><em>Book and coffee · Click to explore</em></span>
+        </a>
+        <a class="spot" href="#contact" data-spot="contact" style="left:82%;top:54%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><strong>Come sit, let’s talk</strong><em>Armchair · Click to explore</em></span>
+        </a>
       </div>
       <div class="hero-text">
         <p class="eyebrow">My Digital Space</p>
         <h1 id="hero-title">Stay a while. <em>The day in my studio moves with you.</em></h1>
-        <p class="hero-sub">Choose an object in the room. Every corner you explore carries the light from morning towards sunset.</p>
-        <p class="hero-hint" id="drag-hint" hidden>Drag sideways to look around</p>
+        <p class="hero-sub">Look around and choose an object. Every corner you explore carries the light from morning towards sunset.</p>
       </div>
+      <a class="scroll-cue" href="#about">Scroll <span aria-hidden="true">↓</span></a>
     </section>
+
+    <!-- moving line of interests -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Design</span><i>✳</i><span><em>Visual storytelling</em></span><i>✳</i><span>Photography</span><i>✳</i><span><em>Digital experiences</em></span><i>✳</i>
+        <span>Design</span><i>✳</i><span><em>Visual storytelling</em></span><i>✳</i><span>Photography</span><i>✳</i><span><em>Digital experiences</em></span><i>✳</i>
+      </div>
+    </div>
 
     <!-- ABOUT -->
     <section id="about" class="section" aria-labelledby="about-title">
       <div class="wrap">
-        <p class="eyebrow"><span>01</span> Book and coffee</p>
-        <h2 id="about-title" tabindex="-1">About</h2>
+        <div class="section-head">
+          <p class="eyebrow"><span>01</span> Book and coffee</p>
+          <h2 id="about-title" tabindex="-1">About</h2>
+        </div>
+        <p class="statement" data-words>I enjoy exploring new ideas, discovering different perspectives, and finding inspiration in the little details of everyday life.</p>
         <div class="about-grid">
-          <p class="lead">I enjoy exploring new ideas, discovering different perspectives, and finding inspiration in the <em>little details</em> of everyday life.</p>
+          <figure class="portrait" data-reveal>
+            <div class="arch"><span>Portrait<br>coming soon</span></div>
+            <figcaption>Aybüke Ulu — New Media student</figcaption>
+          </figure>
           <div class="about-text">
-            <p>As a New Media student, I’m interested in the intersection of design, visual storytelling, and digital experiences. Photography, experimenting with creative ideas, and turning what I learn into something new are all part of my process.</p>
-            <p>This is a little space where I bring together the things that inspire me, the things I create, and pieces of who I am.</p>
-            <ul class="interests" aria-label="Areas of interest">
-              <li>Design</li>
-              <li>Visual storytelling</li>
-              <li>Digital experiences</li>
-              <li>Photography</li>
-            </ul>
+            <p data-reveal>As a New Media student, I’m interested in the intersection of design, visual storytelling, and digital experiences. Photography, experimenting with creative ideas, and turning what I learn into something new are all part of my process.</p>
+            <p data-reveal>This is a little space where I bring together the things that inspire me, the things I create, and pieces of who I am.</p>
+            <ol class="process" aria-label="How I work">
+              <li data-reveal><span>01</span><h3>Notice</h3><p>Photography keeps me looking at the little details.</p></li>
+              <li data-reveal><span>02</span><h3>Experiment</h3><p>I try creative ideas before I decide what works.</p></li>
+              <li data-reveal><span>03</span><h3>Transform</h3><p>I turn what I learn into something new.</p></li>
+            </ol>
           </div>
         </div>
       </div>
     </section>
 
     <!-- PROJECTS -->
-    <section id="projects" class="section" aria-labelledby="projects-title">
+    <section id="projects" class="section section-tint" aria-labelledby="projects-title">
       <div class="wrap">
-        <p class="eyebrow"><span>02</span> Computer</p>
-        <h2 id="projects-title" tabindex="-1">Projects</h2>
-        <p class="section-intro">Everything I made in NMED 3203, Interactive Media Applications.</p>
-        <ul class="cards">
-          <li class="card">
+        <div class="section-head">
+          <p class="eyebrow"><span>02</span> Computer</p>
+          <h2 id="projects-title" tabindex="-1">Projects</h2>
+        </div>
+      </div>
+
+      <div class="rail" data-rail>
+        <div class="wrap rail-head">
+          <h3 class="rail-title">Coursework <em>— NMED 3203, Interactive Media Applications</em></h3>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 06</span>
+            <button type="button" data-rail-prev aria-label="Previous project">←</button>
+            <button type="button" data-rail-next aria-label="Next project">→</button>
+          </div>
+        </div>
+        <ul class="rail-track" tabindex="0" aria-label="Coursework projects. Drag sideways or use the arrow keys.">
+          <li class="slide">
             <a href="frozenlake/">
-              <div class="thumb thumb-1" role="img" aria-label="Frozen Lake preview"></div>
-              <p class="card-no">01</p>
-              <h3>Frozen Lake</h3>
-              <p>A lake where every ice tile breaks after you step on it. Temporality × Possibility.</p>
+              <div class="shot poster poster-ice"><span>Frozen<br><em>Lake</em></span></div>
+              <div class="slide-text"><span class="no">01</span><h4>Frozen Lake</h4><p>A lake where every ice tile breaks after you step on it. Temporality × Possibility.</p><span class="go">Open project ↗</span></div>
             </a>
           </li>
-          <li class="card">
+          <li class="slide">
             <a href="lostconnection/">
-              <div class="thumb thumb-2" role="img" aria-label="Lost Connection preview"></div>
-              <p class="card-no">02</p>
-              <h3>Lost Connection</h3>
-              <p>Two robots, one way out: a co-operative puzzle about time and sharing energy.</p>
+              <div class="shot"><img src="assets/projects/lost-connection.jpg" alt="Lost Connection: the start screen of a two-robot puzzle" loading="lazy"></div>
+              <div class="slide-text"><span class="no">02</span><h4>Lost Connection</h4><p>Two robots, one way out: a co-operative puzzle about time and sharing energy.</p><span class="go">Open project ↗</span></div>
             </a>
           </li>
-          <li class="card">
+          <li class="slide">
             <a href="feedback/">
-              <div class="thumb thumb-3" role="img" aria-label="Frequency 404 preview"></div>
-              <p class="card-no">03</p>
-              <h3>Frequency 404</h3>
-              <p>Tune a radio dial to find a hidden broadcast and compare two kinds of feedback.</p>
+              <div class="shot"><img src="assets/projects/frequency-404.jpg" alt="Frequency 404: a radio receiver with a frequency display and a tuning dial" loading="lazy"></div>
+              <div class="slide-text"><span class="no">03</span><h4>Frequency 404</h4><p>Tune a radio dial to find a hidden broadcast and compare two kinds of feedback.</p><span class="go">Open project ↗</span></div>
             </a>
           </li>
-          <li class="card">
+          <li class="slide">
             <a href="LAG_MIRROR_BODY_MEMORY/lag-mirror-body-memory/">
-              <div class="thumb thumb-4" role="img" aria-label="Lag Mirror preview"></div>
-              <p class="card-no">04</p>
-              <h3>Lag Mirror</h3>
-              <p>A reflection that replays your movements three seconds late.</p>
+              <div class="shot"><img src="assets/projects/lag-mirror.jpg" alt="Lag Mirror: the opening screen inviting you to meet your other self" loading="lazy"></div>
+              <div class="slide-text"><span class="no">04</span><h4>Lag Mirror</h4><p>A reflection that replays your movements three seconds late.</p><span class="go">Open project ↗</span></div>
             </a>
           </li>
-          <li class="card">
+          <li class="slide">
             <a href="nailstudio/">
-              <div class="thumb thumb-5" role="img" aria-label="Nail Studio preview"></div>
-              <p class="card-no">05</p>
-              <h3>Nail Studio</h3>
-              <p>Design a set of nails while a consultant responds to, and remembers, your choices.</p>
+              <div class="shot"><img src="assets/projects/nail-studio.jpg" alt="Nail Studio: an illustrated hand with colour and charm choices" loading="lazy"></div>
+              <div class="slide-text"><span class="no">05</span><h4>Nail Studio</h4><p>Design a set of nails while a consultant responds to, and remembers, your choices.</p><span class="go">Open project ↗</span></div>
             </a>
           </li>
-          <li class="card">
+          <li class="slide">
             <a href="build-your-city/">
-              <div class="thumb thumb-6" role="img" aria-label="Build Your City preview"></div>
-              <p class="card-no">06</p>
-              <h3>Build Your City</h3>
-              <p>Place houses, parks and roads on a grid, freely or within rules. An Agency experiment.</p>
+              <div class="shot poster poster-city"><span>Build Your<br><em>City</em></span></div>
+              <div class="slide-text"><span class="no">06</span><h4>Build Your City</h4><p>Place houses, parks and roads on a grid, freely or within rules. An Agency experiment.</p><span class="go">Open project ↗</span></div>
             </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rail" data-rail>
+        <div class="wrap rail-head">
+          <h3 class="rail-title">Internship <em>— work from my internship</em></h3>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 03</span>
+            <button type="button" data-rail-prev aria-label="Previous work">←</button>
+            <button type="button" data-rail-next aria-label="Next work">→</button>
+          </div>
+        </div>
+        <ul class="rail-track" tabindex="0" aria-label="Internship work. Drag sideways or use the arrow keys.">
+          <li class="slide">
+            <div class="shot poster poster-soon"><span>Work<br><em>01</em></span></div>
+            <div class="slide-text"><span class="no">01</span><h4>Internship work</h4><p>Coming soon.</p></div>
+          </li>
+          <li class="slide">
+            <div class="shot poster poster-soon"><span>Work<br><em>02</em></span></div>
+            <div class="slide-text"><span class="no">02</span><h4>Internship work</h4><p>Coming soon.</p></div>
+          </li>
+          <li class="slide">
+            <div class="shot poster poster-soon"><span>Work<br><em>03</em></span></div>
+            <div class="slide-text"><span class="no">03</span><h4>Internship work</h4><p>Coming soon.</p></div>
           </li>
         </ul>
       </div>
@@ -151,31 +190,45 @@
     <!-- GALLERY -->
     <section id="gallery" class="section" aria-labelledby="gallery-title">
       <div class="wrap">
-        <p class="eyebrow"><span>03</span> Photo wall</p>
-        <h2 id="gallery-title" tabindex="-1">Gallery</h2>
-        <p class="section-intro">The little details of everyday life, <em>as I see them.</em></p>
-        <div class="wall">
-          <figure class="shot shot-a"><div class="pic thumb-2"></div><figcaption><span>01</span> Photograph coming soon</figcaption></figure>
-          <figure class="shot shot-b"><div class="pic thumb-1"></div><figcaption><span>02</span> Photograph coming soon</figcaption></figure>
-          <figure class="shot shot-c"><div class="pic thumb-5"></div><figcaption><span>03</span> Photograph coming soon</figcaption></figure>
-          <figure class="shot shot-d"><div class="pic thumb-4"></div><figcaption><span>04</span> Photograph coming soon</figcaption></figure>
-          <figure class="shot shot-e"><div class="pic thumb-6"></div><figcaption><span>05</span> Photograph coming soon</figcaption></figure>
-          <figure class="shot shot-f"><div class="pic thumb-3"></div><figcaption><span>06</span> Photograph coming soon</figcaption></figure>
+        <div class="section-head">
+          <p class="eyebrow"><span>03</span> Photo wall</p>
+          <h2 id="gallery-title" tabindex="-1">Gallery</h2>
         </div>
+      </div>
+      <div class="rail rail-gallery" data-rail>
+        <div class="wrap rail-head">
+          <h3 class="rail-title">The little details of everyday life, <em>as I see them.</em></h3>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 06</span>
+            <button type="button" data-rail-prev aria-label="Previous photograph">←</button>
+            <button type="button" data-rail-next aria-label="Next photograph">→</button>
+          </div>
+        </div>
+        <ul class="rail-track" tabindex="0" aria-label="Photographs. Drag sideways or use the arrow keys.">
+          <li class="photo photo-tall"><figure><div class="pic tone-1"></div><figcaption><span>01</span> Photograph coming soon</figcaption></figure></li>
+          <li class="photo photo-wide"><figure><div class="pic tone-2"></div><figcaption><span>02</span> Photograph coming soon</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic tone-3"></div><figcaption><span>03</span> Photograph coming soon</figcaption></figure></li>
+          <li class="photo photo-square"><figure><div class="pic tone-4"></div><figcaption><span>04</span> Photograph coming soon</figcaption></figure></li>
+          <li class="photo photo-wide"><figure><div class="pic tone-5"></div><figcaption><span>05</span> Photograph coming soon</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic tone-6"></div><figcaption><span>06</span> Photograph coming soon</figcaption></figure></li>
+        </ul>
+        <p class="wrap rail-hint">Drag sideways →</p>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section" aria-labelledby="contact-title">
+    <section id="contact" class="section section-tint" aria-labelledby="contact-title">
       <div class="wrap">
-        <p class="eyebrow"><span>04</span> Armchair</p>
-        <h2 id="contact-title" tabindex="-1">Contact</h2>
-        <p class="section-intro">Come sit by the window. <em>Let’s talk.</em></p>
+        <div class="section-head">
+          <p class="eyebrow"><span>04</span> Armchair</p>
+          <h2 id="contact-title" tabindex="-1">Contact</h2>
+        </div>
+        <p class="statement statement-small">Come sit by the window. <em>Let’s talk.</em></p>
+        <a class="big-mail" href="mailto:uluaybuke194@gmail.com" data-reveal>uluaybuke194<wbr>@gmail.com <span aria-hidden="true">↗</span></a>
         <ul class="contact-list">
-          <li><span>Email</span><a href="mailto:uluaybuke194@gmail.com">uluaybuke194@gmail.com</a></li>
-          <li><span>Instagram</span><a href="https://www.instagram.com/aybukkeulu/" rel="noopener">@aybukkeulu</a></li>
-          <li><span>LinkedIn</span><span class="plain">Aybüke Ulu</span></li>
-          <li><span>GitHub</span><a href="https://github.com/AybukeUlu12" rel="noopener">AybukeUlu12</a></li>
+          <li data-reveal><span>Instagram</span><a href="https://www.instagram.com/aybukkeulu/" rel="noopener">@aybukkeulu</a></li>
+          <li data-reveal><span>LinkedIn</span><span class="plain">Aybüke Ulu</span></li>
+          <li data-reveal><span>GitHub</span><a href="https://github.com/AybukeUlu12" rel="noopener">AybukeUlu12</a></li>
         </ul>
       </div>
     </section>
@@ -186,7 +239,7 @@
     <div class="wrap footer-grid">
       <p class="footer-name">Aybüke Ulu</p>
       <p>© 2026 Aybüke Ulu. All rights reserved.</p>
-      <p class="credits">Motion: <a href="https://gsap.com/" rel="noopener">GSAP</a> · Type: Instrument Serif, Manrope · Studio images generated with AI in Canva · NMED 3203 Interactive Media Applications lab</p>
+      <p class="credits">3D studio: <a href="https://threejs.org/" rel="noopener">Three.js</a> · Type: Instrument Serif, Manrope · NMED 3203 Interactive Media Applications lab</p>
       <p class="footer-links">
         <button type="button" id="reset-day">Start the day again</button>
         <a href="#home">Back to top ↑</a>
