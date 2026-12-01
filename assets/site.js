@@ -251,7 +251,7 @@ window.CONFIG = CONFIG;
     choice.addEventListener("click", event => { if (event.target === choice) choice.close(); });
   }
 
-  // Cards lean towards the mouse (postcard in Contact, the two cards in About).
+  // Cards lean towards the mouse (postcard in Contact, the three cards in About).
   if (!reduceMotion) {
     document.querySelectorAll("[data-tilt]").forEach(card => {
       card.addEventListener("pointermove", event => {
@@ -259,9 +259,11 @@ window.CONFIG = CONFIG;
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
         const base = Number(card.dataset.tiltBase) || 0; // the card's resting lean
-        card.style.transform = `perspective(1100px) rotate(${base}deg) rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+        const lean = Number(card.dataset.tiltStrength) || 14; // how far the card leans, in degrees
+        card.style.transform = `perspective(900px) rotate(${base}deg) rotateY(${x * lean}deg) rotateX(${-y * lean}deg) translateZ(24px) scale(1.03)`;
+        card.classList.add("lifted");
       });
-      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; card.classList.remove("lifted"); });
     });
   }
 

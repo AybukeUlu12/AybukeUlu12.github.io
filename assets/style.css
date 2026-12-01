@@ -594,3 +594,20 @@ a.sticker:hover { transform: rotate(0deg) scale(1.04); }
 }
 @media (max-width: 760px) { .menu { gap: 6px; } .site-header { flex-wrap: wrap; row-gap: 6px; } .brand { flex: 0 1 auto; } .day { white-space: nowrap; } }
 @media (max-width: 380px) { .brand-name { font-size: 21px; } .day { font-size: 12px; } .menu a { font-size: 13px; } }
+
+
+/* VERSION 15 — About: three leaning cards */
+.card-a { grid-column: 1 / span 4; }
+.card-b { grid-column: 5 / span 4; margin-top: 60px; }
+.card-c { grid-column: 9 / span 4; margin-top: 10px; }
+.js .tag-card.card-a.in { transform: rotate(-2.5deg); }
+.js .tag-card.card-b.in { transform: rotate(2deg); }
+.js .tag-card.card-c.in { transform: rotate(-1.5deg); }
+.tag-card { transition: transform 0.2s ease-out, box-shadow 0.3s ease, opacity 0.9s ease; will-change: transform; }
+.tag-card.lifted { box-shadow: 0 50px 90px rgba(122, 24, 70, 0.32); z-index: 3; }
+.tag-card .tag-label { font-size: 26px; }
+.tag-card p { font-size: 17px; }
+.shape-sun { left: 30%; }
+.shape-dot { left: 63%; top: 250px; }
+@media (max-width: 1100px) { .card-a { grid-column: 1 / span 6; } .card-b { grid-column: 7 / span 6; margin-top: 40px; } .card-c { grid-column: 3 / span 8; margin-top: 0; } }
+@media (max-width: 760px) { .card-a, .card-b, .card-c { grid-column: 1 / -1; margin-top: 0; } }
