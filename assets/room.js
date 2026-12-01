@@ -472,15 +472,18 @@ function build() {
   canvas.addEventListener("pointerleave", () => { press = null; setHot(null); });
 
   // ---------- size, visibility, render loop ----------
+  let sizedW = 0, sizedH = 0;
   function resize() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
+    sizedW = width; sizedH = height;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = width < height ? 72 : 50; // wider view on upright phones
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
+  document.documentElement.classList.add("room-on"); // show the canvas first, so it can be measured
   resize();
   let onScreen = true;
   if ("IntersectionObserver" in window) {
@@ -494,6 +497,7 @@ function build() {
     window.requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!onScreen) return;
+    if (canvas.clientWidth !== sizedW || canvas.clientHeight !== sizedH) resize(); // keep the picture sharp
 
     // light eases towards the stage of the day
     const k = reduceMotion ? 1 : Math.min(1, (dt * 3) / CONFIG.LIGHT_CHANGE_SECONDS);

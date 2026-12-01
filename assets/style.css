@@ -556,3 +556,26 @@ a.sticker:hover { transform: rotate(0deg) scale(1.04); }
   .tip-short { display: block; }
   .slide.work { flex-basis: 78vw; }
 }
+
+
+/* =====================================================================
+   VERSION 11 — quieter work cards (one small arrow), postage-stamp AU
+   ===================================================================== */
+.work .slide-text { grid-template-columns: 48px minmax(0, 1fr) 44px; }
+.work .slide-text .go-icon { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; width: 44px; height: 44px; padding: 0; margin: 0; border-radius: 50%; display: grid; place-items: center; font-family: var(--sans); font-size: 20px; line-height: 1; transform: none; }
+.slide.work a:hover .go-icon { transform: rotate(45deg) scale(1.08); }
+.stamp {
+  width: 84px; height: 100px; border: 0; border-radius: 4px; background: #fffdf9; color: #26222b;
+  font-size: 40px; letter-spacing: -0.01em; padding: 0; transform: rotate(5deg);
+  outline: 2px dashed #26222b; outline-offset: -9px; display: grid; place-items: center; line-height: 1;
+  box-shadow: 0 8px 18px rgba(54, 32, 111, 0.22);
+}
+@media (max-width: 760px) { .stamp { width: 70px; height: 84px; font-size: 32px; } }
+
+
+/* VERSION 12 — gallery photographs */
+.pic { overflow: hidden; }
+.photo-slim .pic { aspect-ratio: 9 / 16; }
+.tag { white-space: nowrap; }
+.work .tag { position: static; display: inline-block; margin: 16px 0 0 10px; transform: rotate(-2deg); }
+.theme-blue .work .slide-text { padding-top: 12px; }
