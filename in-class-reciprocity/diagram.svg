@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" font-family="Arial, Helvetica, sans-serif">
+  <title>Nail Studio · a three-turn exchange with a nail artist who remembers</title>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5a3c52"/></marker></defs>
+  <rect width="1200" height="840" fill="#fff9f7"/>
+  <text x="60" y="72" font-family="Georgia, serif" font-size="40" fill="#5a3c52">Reciprocity · Nail Studio</text>
+  <text x="60" y="108" font-size="19" fill="#947d84">Three turns in rule B (“She remembers”). Each of your moves gets an answer that depends on what came before.</text>
+
+  <!-- three turns -->
+  <g font-size="16" fill="#4a3340">
+    <rect x="60" y="140" width="340" height="330" rx="20" fill="#fff" stroke="#d77a9e" stroke-width="2.5"/>
+    <text x="84" y="176" font-size="13" font-weight="700" letter-spacing="2" fill="#b56d89">TURN 1</text>
+    <text x="84" y="206" font-weight="700">You: paint the Thumb Bubblegum</text>
+    <text x="84" y="246" font-family="Georgia, serif" font-size="17">“Lovely, Bubblegum on your Thumb!</text>
+    <text x="84" y="268" font-family="Georgia, serif" font-size="17">Shall I paint Ballet Pink on</text>
+    <text x="84" y="290" font-family="Georgia, serif" font-size="17">your Index?”</text>
+    <rect x="84" y="314" width="112" height="28" rx="14" fill="#f8e3ea"/><text x="96" y="333" font-size="13" font-weight="700" fill="#8d3f62">☺ Friendly</text>
+    <text x="84" y="384" fill="#947d84">Remembers: nothing yet</text>
+    <text x="84" y="432" font-size="14" fill="#947d84">State: friendly</text>
+
+    <rect x="430" y="140" width="340" height="330" rx="20" fill="#fff" stroke="#7a5bb5" stroke-width="2.5"/>
+    <text x="454" y="176" font-size="13" font-weight="700" letter-spacing="2" fill="#7a5bb5">TURN 2 · NEW RESPONSE STATE</text>
+    <text x="454" y="206" font-weight="700">You: “No, something else”</text>
+    <text x="454" y="246" font-family="Georgia, serif" font-size="17">“Hmm, you said no once. Let’s try</text>
+    <text x="454" y="268" font-family="Georgia, serif" font-size="17">something different: Lavender on</text>
+    <text x="454" y="290" font-family="Georgia, serif" font-size="17">your Index?”</text>
+    <rect x="454" y="314" width="270" height="28" rx="14" fill="#efe6fb"/><text x="466" y="333" font-size="13" font-weight="700" fill="#5b3f8f">🤔 Curious · trying a new direction</text>
+    <circle cx="465" cy="379" r="10" fill="#f8d4df" stroke="#d9c3ca"/><path d="M452 388 l26 -18" stroke="#5a3c52" stroke-width="2"/>
+    <text x="484" y="384" fill="#947d84">Remembers: Ballet Pink</text>
+    <text x="454" y="432" font-size="14" fill="#947d84">State: curious · streak 1</text>
+
+    <rect x="800" y="140" width="340" height="330" rx="20" fill="#fff" stroke="#e2a23a" stroke-width="2.5"/>
+    <text x="824" y="176" font-size="13" font-weight="700" letter-spacing="2" fill="#a77300">TURN 3</text>
+    <text x="824" y="206" font-weight="700">You: “Yes, paint it”</text>
+    <text x="824" y="246" font-family="Georgia, serif" font-size="17">“Yay! Lavender on your Index.</text>
+    <text x="824" y="268" font-family="Georgia, serif" font-size="17">Paint another nail and I’ll</text>
+    <text x="824" y="290" font-family="Georgia, serif" font-size="17">suggest again.”</text>
+    <rect x="824" y="314" width="122" height="28" rx="14" fill="#fff0cf"/><text x="836" y="333" font-size="13" font-weight="700" fill="#8a5a00">✨ Delighted</text>
+    <circle cx="835" cy="379" r="10" fill="#f8d4df" stroke="#d9c3ca"/><path d="M822 388 l26 -18" stroke="#5a3c52" stroke-width="2"/>
+    <text x="854" y="384" fill="#947d84">Remembers: Ballet Pink</text>
+    <text x="824" y="432" font-size="14" fill="#947d84">State: delighted · streak 0</text>
+  </g>
+  <line x1="404" y1="305" x2="424" y2="305" stroke="#5a3c52" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="774" y1="305" x2="794" y2="305" stroke="#5a3c52" stroke-width="3" marker-end="url(#a)"/>
+
+  <!-- the new response state -->
+  <rect x="60" y="500" width="1080" height="168" rx="20" fill="#f7f2fd" stroke="#7a5bb5" stroke-width="2"/>
+  <text x="84" y="536" font-size="13" font-weight="700" letter-spacing="2" fill="#7a5bb5">THE NEW RESPONSE STATE · “CURIOUS, TRYING A NEW DIRECTION”</text>
+  <g font-size="16" fill="#4a3340">
+    <text x="84" y="570"><tspan font-weight="700">Entry rule:</tspan> you say no in rule B. The colour goes into her memory (rejected[ ]) and your no-streak goes up.</text>
+    <text x="84" y="598"><tspan font-weight="700">Visible behaviour:</tspan> she tilts her head with a “?”, says how many times you said no, jumps further along the palette</text>
+    <text x="84" y="620">and never suggests a refused colour again (it is crossed out in the palette too).</text>
+    <text x="84" y="644"><tspan font-weight="700">Possible next turn:</tspan> yes → delighted · no → stays curious and jumps further · paint your own colour → friendly again.</text>
+  </g>
+
+  <!-- remembered vs interpreted -->
+  <rect x="60" y="694" width="530" height="116" rx="20" fill="#fff" stroke="#d77a9e" stroke-width="2"/>
+  <text x="84" y="728" font-size="13" font-weight="700" letter-spacing="2" fill="#b56d89">WHAT THE SYSTEM REMEMBERS</text>
+  <text x="84" y="760" font-size="16" fill="#4a3340">Only the colours you refused, and how many no’s in a row.</text>
+  <text x="84" y="786" font-size="16" fill="#4a3340">Shown as crossed-out colours under “She remembers…”.</text>
+  <rect x="610" y="694" width="530" height="116" rx="20" fill="#fff" stroke="#d77a9e" stroke-width="2"/>
+  <text x="634" y="728" font-size="13" font-weight="700" letter-spacing="2" fill="#b56d89">WHAT YOU READ AS AN ATTITUDE</text>
+  <text x="634" y="760" font-size="16" fill="#4a3340">Her face and words: friendly, curious, delighted.</text>
+  <text x="634" y="786" font-size="16" fill="#4a3340">She “listens” and “cares”, but the rule only counts no’s.</text>
+</svg>

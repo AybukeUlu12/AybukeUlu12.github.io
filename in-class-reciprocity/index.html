@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nail Studio — Reciprocity · A nail artist who remembers</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><span class="brand-mark">✿</span><span class="brand">nail studio<span class="brand-dot">.</span></span><span class="top-note">NMED 3203 · RECIPROCITY</span></header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">✦ WELCOME TO YOUR VIRTUAL SALON ✦</p>
+        <h1>Little details, <em>big personality.</em></h1>
+        <p>Paint your nails together with a nail artist who listens, and remembers.</p>
+        <ol class="steps" aria-label="How it works">
+          <li><b>1</b> Paint a nail</li>
+          <li><b>2</b> The artist answers</li>
+          <li><b>3</b> Say yes or no</li>
+        </ol>
+      </section>
+
+      <section class="workspace" aria-label="Nail studio">
+        <!-- SOL: el ve renkler (1 · Paint a nail) -->
+        <div class="preview-panel">
+          <div class="panel-top"><span class="section-tag">1 / PAINT A NAIL</span><span class="sparkle">✧ &nbsp; ♡ &nbsp; ✧</span></div>
+          <div class="hand-stage"><span class="stage-doodle doodle-a">✳</span><span class="stage-doodle doodle-b">✦</span><span class="stage-doodle doodle-c">♡</span>
+            <div class="hand-art" aria-label="Illustrated hand with five individually selectable nails">
+              <svg class="hand-base" viewBox="0 0 390 430" aria-hidden="true" focusable="false"><defs><linearGradient id="skin" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#f9d8c9"/><stop offset="1" stop-color="#eeb7a6"/></linearGradient></defs><path d="M112 430 C106 399 92 366 74 340 L29 284 C12 261 22 242 39 240 C49 238 59 245 67 254 L114 308 L108 143 C107 120 118 111 132 111 C147 111 154 123 155 142 L162 283 L161 79 C161 55 172 43 189 43 C207 43 217 57 217 80 L217 281 L220 113 C220 89 233 78 249 80 C265 82 273 96 272 117 L263 288 L278 167 C281 144 294 135 308 139 C325 143 330 159 326 180 L307 326 C304 357 306 391 313 430 Z" fill="url(#skin)" stroke="#db9c8e" stroke-width="2.7" stroke-linejoin="round"/><path d="M119 331 Q140 345 159 339 M201 347 Q219 353 239 345 M270 348 Q286 353 299 340" fill="none" stroke="#dba194" stroke-width="1.6" opacity=".5"/></svg>
+              <div class="nail-slots" id="nailSlots" role="group" aria-label="Select a nail"></div>
+            </div>
+            <div class="hand-caption" id="handCaption">♡ &nbsp; TAP A NAIL, THEN A COLOUR &nbsp; ♡</div>
+          </div>
+          <div class="palette-wrap">
+            <div class="palette-head"><span class="control-label" id="selectedLabel">PAINTING: THUMB</span></div>
+            <div class="swatches" id="colourOptions" role="group" aria-label="Nail colours"></div>
+          </div>
+        </div>
+
+        <!-- SAĞ: manikürcü (2 · The artist answers, 3 · Say yes or no) -->
+        <div class="tools-panel">
+          <section class="artist" aria-labelledby="artistTitle">
+            <div class="panel-top"><span class="section-tag">2 / THE ARTIST ANSWERS</span><span class="tools-flower">✿</span></div>
+            <h2 id="artistTitle">Your nail <em>artist</em></h2>
+            <div class="artist-row">
+              <div class="artist-face" id="artistFace" aria-hidden="true"></div>
+              <div class="artist-talk">
+                <p class="speech" id="speech" role="status" aria-live="polite"></p>
+                <span class="mood" id="mood"></span>
+              </div>
+            </div>
+            <div class="answer" id="answer">
+              <span class="section-tag">3 / SAY YES OR NO</span>
+              <div class="answer-buttons">
+                <button type="button" id="yesBtn" class="primary-btn">Yes, paint it <kbd>Y</kbd></button>
+                <button type="button" id="noBtn" class="secondary-btn">No, something else <kbd>N</kbd></button>
+              </div>
+            </div>
+            <div class="memory" id="memory" aria-live="polite"></div>
+            <div class="condition-row" role="group" aria-label="Compare two rules">
+              <span class="control-label">COMPARE</span>
+              <button type="button" data-condition="generic" aria-pressed="false">A · She forgets</button>
+              <button type="button" data-condition="adaptive" aria-pressed="true">B · She remembers</button>
+            </div>
+          </section>
+
+          <section class="extras" aria-label="Extras">
+            <div class="tool-section"><div class="tool-heading"><span class="step">✦</span><h3>Extras: shape</h3></div><div class="shape-options" id="shapeOptions" role="group" aria-label="Nail shapes"></div></div>
+            <div class="tool-section"><div class="tool-heading"><span class="step">✦</span><h3>Extras: charms</h3></div><p class="hint">Tap a charm to add it to the selected nail (up to 3).</p><div class="charm-options" id="charmOptions" role="group" aria-label="Nail charms"></div><button type="button" class="text-button" id="removeCharm">Remove last charm</button></div>
+          </section>
+
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          <div class="actions"><button type="button" id="resetDesign" class="primary-btn">↻ Reset nails and conversation</button></div>
+        </div>
+      </section>
+
+      <section class="reflection">
+        <span class="section-tag">THINK ABOUT IT</span>
+        <h2>What does she <em>remember?</em></h2>
+        <p>Try A and B with the same moves: paint a nail, then say no twice, then yes. In B she keeps your no's and changes direction; in A every reply starts from zero. She only remembers the colours you refused. Her curious or delighted face is how you read that memory, as an attitude.</p>
+        <div class="reflection-pills"><span>THE SYSTEM REMEMBERS YOUR NO'S</span><span>YOU READ IT AS HER MOOD</span></div>
+        <p class="diagram-link"><a href="diagram.svg" target="_blank" rel="noopener">See the three-turn diagram ↗</a></p>
+      </section>
+    </main>
+    <footer>NAIL STUDIO · MADE BY AYBÜKE ULU <span>NMED 3203 · INTERACTIVE MEDIA APPLICATIONS LAB.</span></footer>
+  </div>
+</body>
+</html>
