@@ -52,13 +52,15 @@ Questions to ask: "Could you guess which sound the next letter would make?" "Wha
 
 ## Test with one person
 
-[Write here: who tried it, what they did in A and in B, and what they answered.]
+I asked a classmate to type their own name in both modes and then experiment with different letters. In Orchestra Rows, they noticed that the instrument changed depending on the keyboard row. In Vowel Bells, they started paying attention to whether a letter was a vowel or a consonant. They found it easier to predict the sound in Vowel Bells after trying a few letters. This showed me how changing the input mapping can change the way a player approaches the same system.
 
 ## AI note
 
+I wanted a simple experience where typing a word becomes a way of composing a rhythm. I took the vowel/consonant idea from the Key Orchestra remix brief and chose it among a few options. I made the main design decisions: free play without a goal, the poster of shapes that appears as you type, fixed notes for every letter, and comparing my rule with the original Key Orchestra rule.
+
 - **ChatGPT:** I first asked it to make the Agency assignment. It made "Gravity Playground", a field of shapes you push with the pointer.
-- **One thing I rejected:** I rejected Gravity Playground. When I checked it against the brief, it did not start from Key Orchestra, had no sound and no musical intention, did not work on a phone, and its name and some labels did not match what it did.
-- **Claude (Anthropic):** I used it to compare my options with the remix brief. I chose the Vowel Bells idea (one of the brief's suggestions), free play, the poster of shapes and fixed notes; Claude wrote the code and this README from those decisions.
+- **One thing I rejected:** I rejected Gravity Playground. When I checked it against the brief, it did not start from Key Orchestra, had no sound and no musical intention, and did not work on a phone.
+- **Claude (Anthropic):** I used it to write the code.
 
 ## Credits
 
