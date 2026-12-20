@@ -11,21 +11,23 @@
 
 ## What I made
 
-You are the island photographer on a small beach studio. Five islanders are looking around. Point your camera at one and it slowly **notices you and turns to pose**. Snap too early and you only get the back of a head. Each good portrait is printed on your contact sheet, the islander answers with a line, and it **remembers you**: its next portrait takes longer (it gets shyer).
+You are the island photographer on a small beach studio. Five islanders are looking around. Point your camera at one and it slowly **notices you and turns to pose**. When it is ready, snap: the portrait is printed on your contact sheet and the islander answers with a line.
+
+You have **8 frames of film for 5 portraits**. Snap too early and you only get the back of a head: the frame is wasted, and the islander **feels rushed 😒 and remembers it**, so it turns to you more slowly next time. Run out of film before you have all five portraits and the shoot is over.
 
 How it uses and transforms the island's assets:
 
 - **Characters (used):** Baker, Fox, Frog, Postie and Party Cone from the islanders of Interaction Island.
 - **A new character (combined):** the Photographer is built from four lab characters: the Traveler's body and scarf, the Detective's wink, the Librarian's beret, with new colours, arms forward and a camera I made from simple parts.
 - **A new place (combined):** "Portrait Beach" joins the Beach (sand, sea, umbrella, deck chair) with a small copy of the Lighthouse, and adds a new striped studio backdrop and a flower bucket.
-- **A new interaction:** framing, noticing, posing, the shutter, printed photos and the islanders' memory are all new. In the original island these characters only stand and idle.
+- **A new interaction:** framing, noticing, posing, the shutter, the film limit, printed photos and the islanders' memory of being rushed are all new. In the original island these characters only stand and idle.
 
 ## How to use
 
 1. Press **CLICK TO START**.
 2. Tap an islander (or press **1–5**, or ← →) to point your camera at it. A ring appears under it.
 3. Wait until the label says **ready, snap!** and the ring turns green, then press **SNAP**, **space**, or tap the islander again.
-4. Get a good portrait of all five. **RESTART** starts again. **NIGHT** switches the light.
+4. Get a good portrait of all five before the film (●●●●●●●● at the top) runs out. **RESTART** starts again. **NIGHT** switches the light.
 
 Works with mouse, touch and keyboard.
 
@@ -35,21 +37,23 @@ All rules and numbers are at the top of `script.js` in `design` and `knobs`, and
 
 - `noticeSec`: seconds an islander needs to notice the camera and turn to you (the reply).
 - `forgetSec`: how fast it forgets you when you look away.
-- `shyness`: the memory. Each good portrait multiplies the next waiting time by (1 + shyness × portraits).
+- `film`: frames for the whole shoot (8).
+- `hurt`: the memory. Each rushed photo multiplies that islander's waiting time by (1 + hurt × 😒).
 - `wander`, `turnAway`, `sayThanks`: how the islanders behave before and after the reply.
 
-The rule itself is in `update()` (ready goes up only while framed) and `snap()` (a portrait is good only if ready has reached 1).
+The rules themselves are in `update()` (ready goes up only while framed, slower for a hurt islander) and `snap()` (uses a frame; a portrait is good only if ready has reached 1, otherwise the islander gets 😒; the shoot ends when all five are done or the film runs out).
 
 The new character is at the top of `script.js` (`char.photographer`), the new place right after it (`place.portraits`).
 
 ## Test with one person
 
-[Write here: who tried it, what they did when an islander was still looking away, and one thing you noticed.]
+I asked a friend to try the game without explaining the rules first. They initially tried taking photos as soon as they selected a character, but after getting a rushed portrait, they started waiting for the islanders to turn and become ready. They paid more attention to the characters' reactions and tried to manage the remaining film carefully. This showed me that the waiting mechanic made the interaction more meaningful and encouraged the player to be more patient.
 
 ## AI note
 
-- **Claude (Anthropic):** I used it to write the code of this piece on top of the lab engine (the new character, the new place and the portrait rules) and this README.
-- **One thing I corrected or rejected:** [write one real example, e.g. a layout, character choice or rule you changed after trying it.]
+I used Claude (Anthropic) to help with the concept and the code. Claude suggested the starting idea (an island photographer) and wrote most of the code on top of the lab engine. I chose this idea, tested the game, and made the decisions about how it should play.
+
+**One thing I rejected:** The first version had a "shyness" rule: after each good portrait, the islander turned more slowly. When I played it, the game felt too simple, and the rule was almost invisible because you only photograph each islander once. I rejected it and chose a rule the player can see instead: 8 frames of film, and islanders who feel rushed (😒) when you snap too early and turn more slowly after that.
 
 ## Credits
 

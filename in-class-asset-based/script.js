@@ -1,9 +1,10 @@
 // ISLAND PORTRAITS · Asset Based assignment · premise 02 Reciprocity
 // Built with the Interactive Media Applications lab. assets and engine (engine.js, shell.js, runner.js, style.css, fonts/, vendor/).
 // You are the island photographer. Five islanders from the lab's asset library are on the beach, looking around.
-// Point the camera at one and it slowly notices you and turns to pose. Snap too early and you only get the back of a head.
-// Every good portrait makes that islander a little shyer, so the next one takes longer: the islanders remember you.
-// Input: tap an islander / keys 1–5, SNAP · Rule: an islander needs noticeSec to turn to you · State: ready[ ], shots[ ] · Output: turning, posing, photos
+// Point the camera at one and it slowly notices you and turns to pose. Snap too early and you only get the back of a head,
+// you waste a frame of film, and the islander feels rushed (😒): it remembers, and turns to you more slowly next time.
+// You have 8 frames for 5 portraits. Run out of film and the shoot is over.
+// Input: tap an islander / keys 1–5, SNAP · Rule: an islander needs noticeSec to turn to you · State: ready[ ], hurt[ ], film · Output: turning, posing, photos, 😒
 window.OYUNLAR = window.OYUNLAR || {};
 window.KUTUPHANE = window.KUTUPHANE || {};
 window.KUTUPHANE.karakterler = window.KUTUPHANE.karakterler || [];
@@ -62,14 +63,15 @@ window.OYUNLAR[PORTRAIT_KEY] = {
   source: 'Interaction Island assets (five islanders, the Lighthouse and the Beach) by Interactive Media Applications lab., Mert Seven, PhD',
   caption: 'Take a portrait of every islander.',
   hint: 'tap an islander or press 1–5 = point the camera · SNAP / space / tap again = take the photo · C = code · shift+N = notes',
-  anat: ['tap · 1–5 · SNAP', 'noticing takes N s', 'ready[ ] · shots[ ]', 'turning · pose · photo'], hot: 1,
-  hud: [['PORTRAITS', 'hDone'], ['IN FRAME', 'hWho'], ['NOTICED', 'hReady'], ['PHOTOS', 'hShots', 'ghosts']],
+  anat: ['tap · 1–5 · SNAP', 'noticing takes N s', 'ready[ ] · hurt[ ] · film', 'turning · pose · photo · 😒'], hot: 1,
+  hud: [['PORTRAITS', 'hDone'], ['IN FRAME', 'hWho'], ['NOTICED', 'hReady'], ['FILM', 'hFilm']],
 
   // 1) DESIGN PARAMETERS
   design: {
     noticeSec: 1.6,     // RECIPROCITY: seconds an islander needs to notice the camera and turn to you
     forgetSec: 2.5,     // seconds until an islander you stopped framing forgets you again
-    shyness: 0.6,       // memory: each good portrait makes that islander's next one take (1 + shyness × portraits) times longer
+    film: 8,            // frames of film for the whole shoot (new game)
+    hurt: 0.7,          // MEMORY: each rushed photo makes that islander's noticing take (1 + hurt × 😒) times longer
     wander: true,       // islanders look around while nobody is framing them
     turnAway: 2.6,      // radians: how far an islander looks away from you when it has not noticed you
     sayThanks: true     // the islander answers a good portrait with a line
@@ -77,26 +79,28 @@ window.OYUNLAR[PORTRAIT_KEY] = {
   knobs: [
     { key: 'noticeSec', step: 0.2, min: 0, max: 8, note: 'seconds · camera → turned to you' },
     { key: 'forgetSec', step: 0.5, min: 0.5, max: 10, note: 'seconds · not framed → forgotten' },
-    { key: 'shyness', step: 0.1, min: 0, max: 3, note: 'memory · 0 = no memory of earlier photos' },
+    { key: 'film', step: 1, min: 5, max: 20, note: 'frames for 5 portraits · new game (RESTART)' },
+    { key: 'hurt', step: 0.1, min: 0, max: 3, note: 'memory · 0 = islanders forget being rushed' },
     { key: 'wander', type: 'bool', note: 'look around when not framed' },
     { key: 'turnAway', step: 0.2, min: 0, max: 3.2, note: 'radians · 0 = always facing you' },
     { key: 'sayThanks', type: 'bool', note: 'reply after a good portrait' }
   ],
   code: [
     '<span class="c">// 2) RULES: a portrait is a turn in a dialogue</span>',
-    '<span class="k">if</span> (framed) ready += dt / (DESIGN.noticeSec * (1 + DESIGN.shyness * portraits));',
+    '<span class="k">if</span> (framed) ready += dt / (DESIGN.noticeSec * (1 + DESIGN.hurt * hurt));',
     '<span class="k">else</span> ready -= dt / DESIGN.forgetSec;                     <span class="c">// it forgets you</span>',
     'face = lerp(lookingAway, towardsYou, ready);                <span class="c">// it turns as it notices</span>',
-    '<span class="k">if</span> (snap && ready >= 1) goodPortrait(); <span class="k">else</span> backOfHead();',
-    '<span class="c">// every good portrait is remembered: the next one takes longer</span>'
+    'film--;                                                     <span class="c">// every snap uses a frame</span>',
+    '<span class="k">if</span> (ready >= 1) goodPortrait(); <span class="k">else</span> { backOfHead(); hurt++; }  <span class="c">// rushed: 😒</span>',
+    '<span class="k">if</span> (film === 0 && portraits < 5) outOfFilm();'
   ],
   tasks: [
     'Set <b>noticeSec</b> to 0. Every photo is good at once. Is it still a portrait of someone, or only a picture of something?',
-    'Set <b>shyness</b> to 0, then to 2. How does the islanders\u2019 memory change the way you move between them?',
+    'Set <b>hurt</b> to 0, then to 2. When the islanders remember being rushed, how does your timing change?',
     'Turn <b>wander</b> off and set <b>turnAway</b> to 0. What is left of the dialogue?'
   ],
   question: 'If the subject has to answer before the photo works, who is taking the portrait?',
-  overlay: { kick: 'ASSET BASED · PREMISE 02 RECIPROCITY', title: 'Island Portraits', text: 'You are the island photographer. Five islanders are on the beach, looking around. Point your camera at one, wait until it notices you and turns to pose, then snap. Snap too early and you only get the back of a head. They remember you: each good portrait makes them a little shyer. Assets: Interactive Media Applications lab., Mert Seven, PhD.', cta: 'CLICK TO START' },
+  overlay: { kick: 'ASSET BASED · PREMISE 02 RECIPROCITY', title: 'Island Portraits', text: 'You are the island photographer. Five islanders are on the beach, looking around. Point your camera at one, wait until it notices you and turns to pose, then snap. Snap too early and you only get the back of a head. You have 8 frames of film for 5 portraits. Rush someone and they remember it: they turn to you more slowly next time. Assets: Interactive Media Applications lab., Mert Seven, PhD.', cta: 'CLICK TO START' },
   view: { at: [0, 0.45, 0.35], zoom: 1.8, pitch: 0.62 },
 
   make(ctx) {
@@ -111,7 +115,7 @@ window.OYUNLAR[PORTRAIT_KEY] = {
     ];
     const SPOTS = [[-1.5, -0.45], [-0.76, -0.02], [0, -0.5], [0.76, -0.02], [1.5, -0.45]];
     const ME = { x: 0, z: 2.0 };                                       // where the photographer stands
-    let folk = [], me = null, framed = -1, now = 0, running = false, finished = false, photos = 0;
+    let folk = [], me = null, framed = -1, now = 0, running = false, finished = false, photos = 0, film = 0;
     let flashEl = null, sheetEl = null, snapBtn = null;
 
     // ---------- the cast ----------
@@ -120,7 +124,7 @@ window.OYUNLAR[PORTRAIT_KEY] = {
       CAST.forEach((c, i) => {
         const o = ctx.char(c.id); group.add(o.root); ctx.patch(o.root);
         const [x, z] = SPOTS[i], toMe = Math.atan2(ME.x - x, ME.z - z);
-        folk.push({ ...c, i, o, x, z, toMe, face: toMe + D.turnAway * (i % 2 ? 1 : -1), ready: 0, portraits: 0, phase: i * 1.7, said: -9, hop: -9, wasReady: false });
+        folk.push({ ...c, i, o, x, z, toMe, face: toMe + D.turnAway * (i % 2 ? 1 : -1), ready: 0, portraits: 0, hurt: 0, hurtAt: -9, phase: i * 1.7, said: -9, hop: -9, wasReady: false });
       });
       if (!me) {
         const o = ctx.char('char.photographer');
@@ -140,11 +144,11 @@ window.OYUNLAR[PORTRAIT_KEY] = {
     ring.rotation.x = -Math.PI / 2; ring.userData.noOutline = true; group.add(ring);
 
     function reset() {
-      build(); framed = -1; photos = 0; finished = false; running = false;
+      build(); framed = -1; photos = 0; film = D.film; finished = false; running = false;
       if (sheetEl) sheetEl.replaceChildren();
     }
     const done = () => folk.filter((f) => f.portraits > 0).length;
-    const need = (f) => D.noticeSec * (1 + D.shyness * f.portraits);
+    const need = (f) => D.noticeSec * (1 + D.hurt * f.hurt);
 
     // ---------- INPUT ----------
     function frame(i, tapped) {
@@ -155,16 +159,20 @@ window.OYUNLAR[PORTRAIT_KEY] = {
     function snap() {
       if (!running || finished) return;
       if (framed < 0) { ctx.flash(0); sound('nope'); return; }
+      if (film <= 0) { sound('nope'); return; }
       const f = folk[framed], good = f.ready >= 1;
-      photos++; sound('shutter'); ctx.flash(3);
+      photos++; film--; sound('shutter'); ctx.flash(3); ctx.bump('hFilm');
       if (flashEl) { flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); }
       print(f, good);
       if (good) {
-        f.portraits++; f.ready = 0; f.wasReady = false; f.hop = now; ctx.bump('hDone');   // RECIPROCITY: the islander answers…
+        f.portraits++; f.ready = 0; f.wasReady = false; f.hop = now; ctx.bump('hDone');   // RECIPROCITY: the islander answers you
         if (D.sayThanks) f.said = now;
-        sound('thanks');                                                                     // …and remembers (shyness)
-        if (done() === folk.length) ctx.schedule(win, 1400);
+        sound('thanks');
+      } else {
+        f.hurt++; f.hurtAt = now; f.ready = 0; f.wasReady = false; sound('hurt');           // rushed: it remembers (😒)
       }
+      if (done() === folk.length) { finished = true; ctx.schedule(win, 1400); }
+      else if (film <= 0) { finished = true; ctx.schedule(lose, 1200); }
     }
 
     // ---------- OUTPUT: the photo ----------
@@ -190,8 +198,12 @@ window.OYUNLAR[PORTRAIT_KEY] = {
 
     function win() {
       finished = true; running = false; sound('win'); framed = -1;
-      const total = folk.reduce((a, f) => a + f.portraits, 0);
-      ctx.overlay({ kick: 'CONTACT SHEET', title: 'Everyone said cheese.', text: 'A portrait of every islander in ' + photos + ' photos (' + (photos - total) + ' of them only caught a back or a side). Each portrait needed the islander to answer you first. Try noticeSec 0, or shyness 2.', cta: 'PLAY AGAIN' });
+      const rushed = folk.filter((f) => f.hurt > 0).length;
+      ctx.overlay({ kick: 'CONTACT SHEET', title: 'Everyone said cheese.', text: 'A portrait of every islander with ' + film + ' frame' + (film === 1 ? '' : 's') + ' of film to spare. ' + (rushed ? rushed + ' islander' + (rushed === 1 ? '' : 's') + ' felt rushed 😒 on the way.' : 'Nobody felt rushed.') + ' Each portrait needed the islander to answer you first. Try noticeSec 3, or hurt 2.', cta: 'PLAY AGAIN' });
+    }
+    function lose() {
+      finished = true; running = false; sound('lose'); framed = -1;
+      ctx.overlay({ kick: 'OUT OF FILM', title: 'The film ran out.', text: done() + ' of ' + folk.length + ' portraits. Every photo taken before an islander answered you used a frame and made them feel rushed 😒, so they turned to you more slowly. Wait for \u201cready\u201d before you snap.', cta: 'TRY AGAIN' });
     }
 
     // ---------- sound ----------
@@ -206,6 +218,8 @@ window.OYUNLAR[PORTRAIT_KEY] = {
       if (kind === 'shutter') { click(0, 0.6); click(0.07, 0.45); }
       if (kind === 'thanks') [784, 1046.5].forEach((f, i) => tone('triangle', f, f, 0.12 + i * 0.1, 0.25, 0.1));
       if (kind === 'nope') tone('square', 160, 140, 0, 0.1, 0.05);
+      if (kind === 'hurt') tone('sawtooth', 300, 170, 0.1, 0.3, 0.05);
+      if (kind === 'lose') [392, 330, 262].forEach((f, i) => tone('triangle', f, f, i * 0.18, 0.5, 0.12));
       if (kind === 'win') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('triangle', f, f, i * 0.12, 0.5, 0.13));
     }
 
@@ -234,12 +248,14 @@ window.OYUNLAR[PORTRAIT_KEY] = {
         if (i === framed) {
           ring.visible = true; ring.position.set(f.x, GROUND + 0.012, f.z);
           ring.material.color.set(f.ready >= 1 ? ctx.C.green || '#7fae68' : ctx.C.hot);
-          const label = f.ready >= 1 ? f.name + ' · ready, snap!' : f.name + ' · noticing ' + Math.round(f.ready * 100) + '%';
+          const mood = f.hurt ? ' ' + '😒'.repeat(Math.min(3, f.hurt)) : '', star = f.portraits ? ' ★' : '';
+          const label = f.ready >= 1 ? f.name + star + mood + ' · ready, snap!' : f.name + star + mood + ' · noticing ' + Math.round(f.ready * 100) + '%';
           ctx.tag(n++, label, new THREE.Vector3(f.x, GROUND + f.o.height + 0.12, f.z), f.ready >= 1, 0);
         } else {
-          ctx.tag(n++, String(i + 1), new THREE.Vector3(f.x, GROUND + f.o.height + 0.08, f.z), false, 0);
+          ctx.tag(n++, String(i + 1) + (f.portraits ? ' ★' : '') + (f.hurt ? ' ' + '😒'.repeat(Math.min(3, f.hurt)) : ''), new THREE.Vector3(f.x, GROUND + f.o.height + 0.08, f.z), false, 0);
         }
         if (t - f.said < 2.2) ctx.tag(n++, '\u201c' + f.line + '\u201d', new THREE.Vector3(f.x, GROUND + f.o.height + 0.45, f.z), true, 0);
+        else if (t - f.hurtAt < 2.2) ctx.tag(n++, '😒 \u201cHey, I wasn\u2019t ready!\u201d', new THREE.Vector3(f.x, GROUND + f.o.height + 0.45, f.z), true, 0);
       });
       if (framed < 0) ring.visible = false;
       if (me) {
@@ -289,19 +305,19 @@ window.OYUNLAR[PORTRAIT_KEY] = {
           hDone: done() + '/' + folk.length,
           hWho: f ? f.name : '–',
           hReady: f ? Math.round(f.ready * 100) + '%' : '–',
-          hShots: String(photos)
+          hFilm: '●'.repeat(Math.max(0, film)) + '○'.repeat(Math.max(0, D.film - film))
         };
       },
-      rule: () => 'noticing takes ' + D.noticeSec + ' s' + (D.shyness ? ' (+' + Math.round(D.shyness * 100) + '% per portrait)' : ''),
+      rule: () => 'noticing takes ' + D.noticeSec + ' s' + (D.hurt ? ' (+' + Math.round(D.hurt * 100) + '% per 😒)' : ''),
       caption: () => {
-        if (finished) return 'Contact sheet complete.';
+        if (finished) return done() === folk.length ? 'Contact sheet complete.' : 'Out of film.';
         if (!running) return 'Click to start. Then tap an islander to point your camera.';
         const f = folk[framed];
         if (!f) return 'Tap an islander (or press 1–5) to point your camera at it.';
-        if (f.ready < 1) return f.name + ' has not noticed you yet. Wait, or snap now and get the back of a head.';
+        if (f.ready < 1) return f.name + ' has not noticed you yet. Wait! Snapping now wastes a frame and rushes them 😒.';
         return f.name + ' is looking at you. Snap! (SNAP, space, or tap again)';
       },
-      status: () => 'portraits: ' + done() + '/' + folk.length + ' · photos: ' + photos,
+      status: () => 'portraits: ' + done() + '/' + folk.length + ' · film left: ' + film + ' · photos: ' + photos,
       view() { const a = innerWidth / Math.max(1, innerHeight); return a < 1 ? { zoom: Math.max(0.85, 1.8 * a * 1.3) } : {}; },
       demo() { ctx.playing(true); },
       inspect: () => ({ folk, framed })
