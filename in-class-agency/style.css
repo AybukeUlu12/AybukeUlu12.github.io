@@ -1,0 +1,80 @@
+/* Vowel Bells — görünüm. Renkler ve boyutlar script.js içindeki DESIGN nesnesinden de okunur. */
+* { box-sizing: border-box; }
+:root {
+  --paper: #f6f1e7;
+  --ink: #1d1c1a;
+  --soft: #6b665d;
+  --line: #d9d1c2;
+  --bell: #e2a23a;
+  --drum: #e8462b;
+  --brass: #3f78b5;
+  --string: #5f9a6b;
+}
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.shell { max-width: 1080px; margin: 0 auto; padding: 28px 22px 40px; }
+
+.eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+h1 { margin: 10px 0 8px; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(44px, 8vw, 92px); line-height: .95; letter-spacing: -.02em; }
+h1 em { color: var(--bell); }
+.lead { margin: 0 0 22px; max-width: 54ch; color: var(--soft); font-size: 17px; line-height: 1.5; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 0; border-block: 1px solid var(--line); }
+.bar-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); margin-right: 4px; }
+.conditions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+button { font: inherit; font-size: 14px; font-weight: 700; border: 2px solid var(--ink); background: transparent; color: var(--ink); padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+button b { display: inline-block; margin-right: 4px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button.quiet { border-color: var(--line); margin-left: auto; }
+button:focus-visible { outline: 3px solid var(--bell); outline-offset: 3px; }
+.rule-text { margin: 0; flex: 1 1 260px; color: var(--soft); font-size: 15px; }
+
+.stage { position: relative; margin: 18px 0 8px; background: #fffdf8; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; }
+canvas { display: block; width: 100%; height: clamp(300px, 44vw, 460px); }
+.empty { position: absolute; inset: 0; margin: auto; height: fit-content; max-width: 34ch; text-align: center; color: var(--soft); font-size: 16px; line-height: 1.5; pointer-events: none; padding: 0 16px; }
+.empty[hidden] { display: none; }
+.legend { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.legend li { font-size: 12px; font-weight: 700; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; }
+
+.status { margin: 0 0 14px; min-height: 22px; font-size: 15px; color: var(--soft); }
+.status b { color: var(--ink); }
+
+/* Ekran klavyesi: Türkçe Q düzeni, dokunmatik için */
+.keys { display: grid; gap: 6px; margin-bottom: 34px; }
+.key-row { display: flex; justify-content: center; gap: 6px; }
+.key-row:nth-child(2) { padding-left: 2.2%; }
+.key-row:nth-child(3) { padding-left: 6%; }
+.key { position: relative; flex: 0 1 62px; min-width: 0; height: 58px; padding: 0; border-radius: 10px; border: 2px solid var(--ink); background: #fffdf8; font-size: 20px; font-weight: 700; text-transform: uppercase; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.key .mark { position: absolute; right: 5px; bottom: 3px; font-size: 11px; line-height: 1; }
+.key.hit { transform: translateY(2px); background: var(--ink); color: var(--paper); }
+
+.how { border-top: 1px solid var(--line); padding-top: 22px; }
+h2 { margin: 0 0 16px; font-family: Georgia, serif; font-weight: 400; font-size: 30px; }
+h3 { margin: 0 0 6px; font-size: 15px; }
+.flow { display: grid; grid-template-columns: 1fr auto 1.4fr auto 1fr; gap: 12px; align-items: stretch; }
+.box { border: 2px solid var(--ink); border-radius: 12px; padding: 14px; background: #fffdf8; }
+.box.rule { background: #fff6e2; }
+.box small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--soft); margin-top: 2px; }
+.box p { margin: 6px 0 10px; line-height: 1.45; font-size: 15px; }
+.box p:last-child { margin-bottom: 0; }
+.arrow { align-self: center; font-size: 26px; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.notes p { margin: 0; color: var(--soft); line-height: 1.5; font-size: 15px; }
+.foot { margin-top: 34px; font-size: 12px; color: var(--soft); }
+
+@media (max-width: 720px) {
+  .flow { grid-template-columns: 1fr; }
+  .arrow { transform: rotate(90deg); justify-self: center; }
+  .notes { grid-template-columns: 1fr; }
+  button.quiet { margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .shell { padding: 20px 10px 32px; }
+  .key-row { gap: 3px; }
+  .keys { gap: 5px; }
+  .key { height: 50px; font-size: 16px; border-radius: 7px; border-width: 1.5px; }
+  .key .mark { font-size: 9px; right: 3px; }
+  .legend { left: 8px; right: auto; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key.hit { transform: none; }
+}

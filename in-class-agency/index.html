@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vowel Bells · Agency · Key Orchestra remix</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <p class="eyebrow">NMED 3203 · Agency · a remix of Key Orchestra</p>
+      <h1>Vowel <em>Bells</em></h1>
+      <p class="lead">Type a word. Vowels ring bells, consonants hit drums. What you type becomes a rhythm, and a poster.</p>
+    </header>
+
+    <section class="bar" aria-label="Controls">
+      <div class="conditions" role="group" aria-label="Rule">
+        <span class="bar-label">Rule</span>
+        <button type="button" data-condition="A" aria-pressed="false"><b>A</b> Orchestra rows</button>
+        <button type="button" data-condition="B" aria-pressed="true"><b>B</b> Vowel Bells</button>
+      </div>
+      <p class="rule-text" id="ruleText">Vowels ring bells. Consonants hit drums.</p>
+      <button type="button" class="quiet" id="reset">Reset poster</button>
+    </section>
+
+    <section class="stage" aria-label="Poster">
+      <canvas id="poster" aria-hidden="true"></canvas>
+      <p class="empty" id="emptyHint">Type any letter to begin, or tap the keys below. Sound starts with your first key.</p>
+      <ul class="legend" id="legend" aria-label="Instruments in this rule"></ul>
+    </section>
+
+    <p class="status" id="status" role="status" aria-live="polite">Waiting for your first letter.</p>
+
+    <section class="keys" id="keys" aria-label="On-screen keyboard"></section>
+
+    <section class="how" aria-labelledby="howTitle">
+      <h2 id="howTitle">Input → rule → response</h2>
+      <div class="flow">
+        <div class="box">
+          <small>INPUT</small>
+          <p>You press a letter: on the keyboard or by tapping a key.</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="box rule">
+          <small>RULE · A · Orchestra rows</small>
+          <p>The <b>row</b> of the key decides who plays: top row brass ▲, middle row strings ◆, bottom row drums ■.</p>
+          <small>RULE · B · Vowel Bells</small>
+          <p>The <b>kind of letter</b> decides who plays: vowels (a e ı i o ö u ü) ring bells ●, consonants hit drums ■.</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="box">
+          <small>RESPONSE</small>
+          <p>That musician plays the letter's note, and a shape with the letter drops onto the poster.</p>
+        </div>
+      </div>
+      <div class="notes">
+        <div>
+          <h3>What changed from Key Orchestra</h3>
+          <p>In Key Orchestra, <b>where</b> a key sits on the keyboard decides the instrument. Here, <b>what</b> the letter is decides it. The same input, a new mapping.</p>
+        </div>
+        <div>
+          <h3>A musical intention it makes possible</h3>
+          <p>Spell a rhythm: choose a word for its sound. “AYBÜKE” rings bell, drum, drum, bell, drum, bell.</p>
+        </div>
+        <div>
+          <h3>What the system still decides</h3>
+          <p>The note of every letter is fixed, and so is which instrument each kind of letter plays. You choose the letters, their order and their timing.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">Remix of Key Orchestra (01 Agency) · Interactive Media Applications lab., Mert Seven, PhD · Made by Aybüke Ulu</footer>
+  </main>
+</body>
+</html>
