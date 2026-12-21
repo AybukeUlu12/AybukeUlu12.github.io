@@ -53,12 +53,15 @@ Questions to ask: "How did you know which way to turn?" "When were you sure you 
 
 ## Test with one person
 
-[Write here: who tried it, how they searched in A and in B, and what they said.]
+I asked a classmate to try both versions of the radio. In A, they used the sound and waveform to guess how close they were to the station. In B, they found it easier to understand their progress because the signal meter and percentage showed the strength clearly. They said the enhanced version made finding the station easier. This helped me see how feedback can make a system more understandable without changing its main rule.
 
 ## AI note
 
-[Write here: which AI tool you used and for what, and one real example of something you changed or rejected.]
+I came up with the Frequency 404 concept and designed the interaction around finding a hidden radio signal. My idea was to create two versions of the same radio to show how feedback changes the user's understanding of a system. I planned the hidden signal strength, the frequency dial, and the difference between the basic and enhanced versions. I used AI tools to help develop my idea, implement the code, and organize the README.
+
+- **Tools:** ChatGPT helped me develop the idea and write the code of the game. Claude (Anthropic) helped me add the annotated comparison and this README.
+- **One thing I changed:** When I checked the project against the brief, the annotated comparison and an English README were missing, and the Turkish notes file in the folder belonged to another project (Nail Studio). I added the comparison and replaced the notes with the right ones.
 
 ## Credits
 
-Made by Aybüke Ulu. No external libraries. Sound: `broadcast.wav`, an English announcement and an original retro melody made for this project. Course material: NMED 3203 Interactive Media Applications lab., Mert Seven, PhD. Turkish setup notes are in `README_TR.txt`.
+Made by Aybüke Ulu. No external libraries. Sound: `broadcast.wav`, an English announcement and a retro melody generated with AI-written code for this project. Course material: NMED 3203 Interactive Media Applications lab., Mert Seven, PhD. Turkish setup notes are in `README_TR.txt`.
