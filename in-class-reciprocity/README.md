@@ -63,11 +63,14 @@ Works with mouse, touch and keyboard. Moods are shown with a face and a written 
 
 ## Test with one person
 
-[Write here: who tried it, what they did in A and in B, and whether they felt she remembered them.]
+I asked a classmate to try both rules. In A, the artist kept suggesting the same colour even after several no's. In B, she remembered the refused colours and suggested different ones. My classmate noticed the difference and understood that the artist was responding to previous choices. This showed how changing one rule could make the interaction feel more like a conversation.
 
 ## AI note
 
-[Write here: which AI tool you used and for what, and one real example of something you changed or rejected.]
+I came up with the Nail Studio idea to explore how an interactive system can respond to a person's choices and remember previous answers. I wanted to create a virtual nail salon where the artist reacts differently depending on whether the user accepts or refuses a suggestion. AI tools helped me develop the idea, write the code, and organize the README. I decided on the two rules, the memory system, the mood changes, and how the artist's responses would change throughout the interaction.
+
+- **Tools:** Claude (Anthropic) wrote the code of this version.
+- **One thing I changed:** The first version felt too complicated: the artist was a small text box at the bottom of the page, with no face. I asked for a simpler page where her face and mood are visible, and chose the "Nail Artist" design among three options.
 
 ## Credits
 
