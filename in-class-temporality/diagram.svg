@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Manrope, Helvetica, Arial, sans-serif">
+  <title>Lag Mirror · present action, stored history and replay offset</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 10 5 0 10z" fill="#9deaff"/></marker>
+  </defs>
+  <rect width="1200" height="760" fill="#0b1226"/>
+  <text x="60" y="78" font-size="38" font-weight="800" fill="#e5fcff">Temporality · Lag Mirror</text>
+  <text x="60" y="116" font-size="21" fill="#9fb0d6">The present action, the stored history, and the replay offset the echo uses.</text>
+
+  <!-- present -->
+  <rect x="60" y="160" width="300" height="250" rx="18" fill="#122244" stroke="#9deaff" stroke-width="2.5"/>
+  <text x="84" y="200" font-size="15" font-weight="800" letter-spacing="2" fill="#9deaff">NOW · PRESENT ACTION</text>
+  <g font-size="19" fill="#e5fcff">
+    <text x="84" y="240">drag / arrow keys → x, y</text>
+    <text x="84" y="274">keys 0–4 → pose</text>
+    <text x="108" y="298" font-size="16" fill="#9fb0d6">neutral, raise, reach, open, lean</text>
+    <text x="84" y="340">you see yourself live</text>
+    <text x="84" y="374" font-size="16" fill="#9fb0d6">(the light-blue figure)</text>
+  </g>
+
+  <!-- history timeline -->
+  <rect x="420" y="160" width="720" height="250" rx="18" fill="#101a36" stroke="#7591ff" stroke-width="2.5"/>
+  <text x="444" y="200" font-size="15" font-weight="800" letter-spacing="2" fill="#b7c4ff">STORED HISTORY · history[ ]</text>
+  <text x="444" y="232" font-size="17" fill="#9fb0d6">a snapshot (time, x, y, pose) is saved 45 times a second · kept for 4.3 s</text>
+  <!-- timeline -->
+  <line x1="470" y1="310" x2="1100" y2="310" stroke="#3b4a7a" stroke-width="4"/>
+  <g fill="#7591ff">
+    <circle cx="490" cy="310" r="7"/><circle cx="530" cy="310" r="7"/><circle cx="570" cy="310" r="7"/><circle cx="610" cy="310" r="7"/><circle cx="650" cy="310" r="7"/><circle cx="690" cy="310" r="7"/><circle cx="730" cy="310" r="7"/><circle cx="770" cy="310" r="7"/><circle cx="810" cy="310" r="7"/><circle cx="850" cy="310" r="7"/><circle cx="890" cy="310" r="7"/><circle cx="930" cy="310" r="7"/><circle cx="970" cy="310" r="7"/><circle cx="1010" cy="310" r="7"/><circle cx="1050" cy="310" r="7"/>
+  </g>
+  <circle cx="1090" cy="310" r="11" fill="#9deaff"/>
+  <text x="1090" y="350" text-anchor="middle" font-size="16" fill="#9deaff">now</text>
+  <circle cx="650" cy="310" r="13" fill="none" stroke="#ffd36e" stroke-width="3"/>
+  <text x="636" y="352" text-anchor="end" font-size="16" fill="#ffd36e">replay offset: now − 3 s</text>
+  <text x="490" y="282" font-size="15" fill="#9fb0d6">oldest (4.3 s ago)</text>
+  <text x="652" y="388" text-anchor="middle" font-size="15" fill="#9fb0d6">sampleHistory(now − delaySeconds)</text>
+
+  <path d="M1090 296 C1090 250 1000 250 940 250" fill="none" stroke="#9deaff" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1010" y="244" font-size="14" fill="#9deaff">recordSnapshot()</text>
+  <line x1="364" y1="285" x2="414" y2="285" stroke="#9deaff" stroke-width="3" marker-end="url(#a)"/>
+
+  <!-- response -->
+  <rect x="420" y="450" width="720" height="130" rx="18" fill="#141c3d" stroke="#ffd36e" stroke-width="2.5"/>
+  <text x="444" y="490" font-size="15" font-weight="800" letter-spacing="2" fill="#ffd36e">RESPONSE · THE ECHO (THE OTHER YOU)</text>
+  <text x="444" y="526" font-size="19" fill="#e5fcff">The echo figure is drawn from the snapshot 3 seconds ago,</text>
+  <text x="444" y="556" font-size="19" fill="#e5fcff">with a short trail. Your past moves next to your present.</text>
+  <path d="M650 326 V444" fill="none" stroke="#ffd36e" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- variation -->
+  <rect x="60" y="450" width="300" height="270" rx="18" fill="#122244" stroke="#3b4a7a" stroke-width="2"/>
+  <text x="84" y="490" font-size="15" font-weight="800" letter-spacing="2" fill="#b7c4ff">THE VARIATION</text>
+  <g font-size="18" fill="#e5fcff">
+    <text x="84" y="530"><tspan font-weight="700">A · Real time:</tspan></text>
+    <text x="84" y="556">the echo uses “now”.</text>
+    <text x="84" y="600"><tspan font-weight="700">B · Delayed:</tspan></text>
+    <text x="84" y="626">it uses “now − 3 s”.</text>
+    <text x="84" y="672" font-size="16" fill="#9fb0d6">delaySeconds = 3</text>
+    <text x="84" y="696" font-size="16" fill="#9fb0d6">(DESIGN, top of script.js)</text>
+  </g>
+  <text x="420" y="630" font-size="18" fill="#9fb0d6">Pause stops the clock, so the past does not move on.</text>
+  <text x="420" y="660" font-size="18" fill="#9fb0d6">Reset or switching A/B empties history[ ]: the mirror starts again with no past.</text>
+</svg>
