@@ -31,6 +31,12 @@ const CONFIG = {
   LOOK_RANGE_Y: 0.8,          // how far the visitor can look up / down
   VEIL_SECONDS: 0.45,         // length of the soft pink-purple transition
 
+  // WALKING — moving through the room (W A S D / arrow keys, or the joystick on phones).
+  WALK_SPEED: 2.0,            // metres per second
+  WALK_TURN_SPEED: 1.9,       // how fast the left / right arrow keys turn
+  WALK_EYE_HEIGHT: 1.62,      // the walker's eye height
+  NOTE_DISTANCE: 2.6,         // how close you must walk to a hidden detail before its note appears
+
   COUNT_SCROLLING: false,     // true = reaching a section by scrolling also counts as exploring it
   REMEMBER_VISIT: false       // true = keep the explored corners when the visitor comes back
 };

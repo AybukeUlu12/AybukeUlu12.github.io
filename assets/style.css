@@ -611,3 +611,26 @@ a.sticker:hover { transform: rotate(0deg) scale(1.04); }
 .shape-dot { left: 63%; top: 250px; }
 @media (max-width: 1100px) { .card-a { grid-column: 1 / span 6; } .card-b { grid-column: 7 / span 6; margin-top: 40px; } .card-c { grid-column: 3 / span 8; margin-top: 0; } }
 @media (max-width: 760px) { .card-a, .card-b, .card-c { grid-column: 1 / -1; margin-top: 0; } }
+
+.secret-note { position:absolute; z-index:4; width:210px; transform:translate(-50%,-110%) scale(.9); opacity:0; pointer-events:none; transition:opacity .4s, transform .4s; background:#fffaf0; color:#3a3640; border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.45; box-shadow:0 10px 30px rgba(58,54,64,.18); }
+.secret-note b { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#7a6bb0; margin-bottom:4px; }
+.secret-note.show { opacity:1; transform:translate(-50%,-110%) scale(1); }
+.secret-note::after { content:""; position:absolute; left:50%; bottom:-6px; width:12px; height:12px; background:#fffaf0; transform:translateX(-50%) rotate(45deg); }
+
+/* ---------- walking in the room ---------- */
+.walk-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.walk-hint { position: absolute; left: 50%; top: calc(var(--header-h) + 18px); transform: translateX(-50%); margin: 0; padding: 10px 18px; border-radius: 999px; background: rgba(255, 253, 249, 0.92); border: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; transition: opacity 0.8s; }
+.walk-hint.gone { opacity: 0; }
+.walk-exit { position: absolute; left: 44px; bottom: 44px; display: none; pointer-events: auto; padding: 14px 22px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 253, 249, 0.94); color: var(--ink); font: 700 12px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.walk-exit:hover { border-color: var(--accent); }
+.hero.walking .walk-exit { display: block; }
+.hero-card { transition: opacity 0.5s, transform 0.5s; }
+@media (min-width: 761px) { .hero.walking .hero-card { opacity: 0; transform: translateY(14px); } }
+.joy { display: none; position: absolute; left: 22px; bottom: 22px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 253, 249, 0.5); border: 1px solid rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: auto; touch-action: none; }
+.joy span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--accent); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
+@media (pointer: coarse) { .joy { display: block; } }
+@media (max-width: 760px) {
+  .walk-ui { top: var(--header-h); bottom: auto; height: 62vh; height: 62svh; }
+  .walk-hint { top: 12px; white-space: normal; width: max-content; max-width: 86%; text-align: center; font-size: 10px; }
+  .walk-exit { left: auto; right: 14px; bottom: 14px; padding: 10px 16px; font-size: 11px; }
+}

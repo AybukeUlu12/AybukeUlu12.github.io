@@ -16,10 +16,11 @@ document.querySelectorAll("[data-spot]").forEach(el => { spotEls[el.dataset.spot
 // Where the camera stands and where it looks, for the wide view and for each object.
 const VIEWS = {
   home:     { pos: [0.6, 2.15, 7.2],  look: [-0.1, 1.35, -3.5] },
-  projects: { pos: [-0.9, 1.55, 3.0], look: [-2.8, 1.2, 0.4] },
-  gallery:  { pos: [-1.6, 1.9, -2.6], look: [-5.5, 2.35, -2.6] },
-  about:    { pos: [0.8, 1.75, 2.6],  look: [0.9, 0.45, -0.6] },
-  contact:  { pos: [1.5, 1.5, 2.7],   look: [3.6, 0.7, 0.2] }
+  // "via" = the point in front of the object the camera passes before it dives in
+  projects: { via: [-1.85, 1.55, 2.15], pos: [-2.55, 1.44, 0.89], look: [-2.81, 1.44, 0.405] }, // into the screen
+  gallery:  { via: [-3.2, 2.15, -2.6],  pos: [-4.4, 2.35, -2.6],  look: [-5.5, 2.35, -2.6] },   // into the photo wall
+  about:    { via: [0.9, 1.6, 1.9],     pos: [0.95, 1.15, 0.55],  look: [0.9, 0.45, -0.55] },   // down to the book and coffee
+  contact:  { via: [2.0, 1.4, 1.7],     pos: [2.75, 1.05, 0.95],  look: [3.6, 0.6, 0.2] }       // into the armchair
 };
 
 let renderer = null;
@@ -220,6 +221,135 @@ function build() {
   hug.rotation.x = -Math.PI / 2;
   const pillow = soft(armchair, 0.5, 0.42, 0.18, 0.08, fabric("#fbf3e6"), 0, 0.72, -0.2); pillow.rotation.x = -0.3;
 
+  // ---------- HIDDEN DETAILS: small things about me, found by walking close ----------
+  const DARK = mat("#2b2a30", { roughness: 0.55, metalness: 0.15 });
+  const SILVER = mat("#c9c9cf", { roughness: 0.25, metalness: 0.9, envMapIntensity: 1.1 });
+  const GLASS = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.05, transparent: true, opacity: 0.22, clearcoat: 1, envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide });
+  const secrets = [];
+  function secret(parent, x, y, z, text) {
+    const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o);
+    const el = document.createElement("div"); el.className = "secret-note"; el.innerHTML = text;
+    hero.appendChild(el); secrets.push({ o, el });
+  }
+  // a fabric strap that follows a curve (lanyards, camera strap)
+  function ribbon(parent, pts, width, material, sideHint = new THREE.Vector3(1, 0, 0), segments = 60) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)));
+    const pos = [], uv = [], idx = [];
+    const length = curve.getLength();
+    for (let i = 0; i <= segments; i += 1) {
+      const t = i / segments, p = curve.getPoint(t), tan = curve.getTangent(t);
+      const side = sideHint.clone().sub(tan.clone().multiplyScalar(sideHint.dot(tan))).normalize().multiplyScalar(width / 2);
+      pos.push(p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z);
+      uv.push(0, t * length / width, 1, t * length / width);
+      if (i < segments) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, material); m.castShadow = true; parent.add(m); return m;
+  }
+  function strapMaterial(color, word, ink) {
+    const t = canvasTexture(64, 256, (g, w, h) => {
+      g.fillStyle = color; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(255,255,255,0.08)"; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1); // woven look
+      g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(0, 0, 3, h); g.fillRect(w - 3, 0, 3, h);
+      if (word) { g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2); g.fillStyle = ink; g.font = "700 30px sans-serif"; g.textAlign = "center"; g.fillText(word, 0, 11); g.restore(); }
+    });
+    t.wrapT = THREE.RepeatWrapping;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide });
+  }
+  // a badge: printed card inside a clear plastic sleeve, metal clip on top
+  function badge(parent, x, y, z, rx, ry, w, h, paint) {
+    const g = group(parent, x, y, z, 0); g.rotation.order = "YXZ"; g.rotation.set(rx, ry, 0);
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTexture(400, Math.round(400 * h / w), paint), roughness: 0.6, side: THREE.DoubleSide }));
+    card.castShadow = true; g.add(card);
+    const sleeve = new THREE.Mesh(new RoundedBoxGeometry(w + 0.016, h + 0.03, 0.006, 3, 0.004), GLASS); sleeve.position.y = 0.006; g.add(sleeve);
+    box(g, 0.035, 0.014, 0.006, SILVER, 0, h / 2 + 0.025, 0);
+    const ring = put(g, new THREE.TorusGeometry(0.012, 0.0025, 8, 20), SILVER, 0, h / 2 + 0.042, 0);
+    return g;
+  }
+
+  // 1. a plain STAFF / GÖREVLİ badge on a blue woven lanyard over the desk chair
+  const BLUE_STRAP = strapMaterial("#2457d6");
+  ribbon(chair, [[-0.13, 1.16, 0.3], [-0.12, 1.31, 0.36], [-0.1, 1.33, 0.44], [-0.06, 1.2, 0.5], [-0.012, 1.02, 0.515]], 0.035, BLUE_STRAP, new THREE.Vector3(0, 0, 1));
+  ribbon(chair, [[0.15, 1.16, 0.3], [0.14, 1.31, 0.36], [0.12, 1.33, 0.44], [0.08, 1.2, 0.5], [0.032, 1.02, 0.515]], 0.035, BLUE_STRAP, new THREE.Vector3(0, 0, 1));
+  box(chair, 0.05, 0.022, 0.012, SILVER, 0.01, 1.005, 0.517);
+  badge(chair, 0.01, 0.86, 0.52, 0.12, 0, 0.15, 0.2, (g, w, h) => {
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#1f2b55"; g.fillRect(0, 0, w, h * 0.42);
+    g.fillStyle = "#ffffff"; g.font = "800 78px sans-serif"; g.textAlign = "center"; g.fillText("STAFF", w / 2, h * 0.27);
+    g.fillStyle = "#1f2b55"; g.font = "800 62px sans-serif"; g.fillText("GÖREVLİ", w / 2, h * 0.62);
+    g.fillStyle = "#e8bd52"; g.fillRect(w * 0.2, h * 0.7, w * 0.6, 8);
+    g.fillStyle = "#6f6876"; g.font = "500 30px sans-serif"; g.fillText("Aybüke Ulu", w / 2, h * 0.86);
+  });
+  secret(chair, 0.01, 1.08, 0.53, "<b>Staff badge</b>From the events I worked at as part of the team.");
+
+  // 2. ZIPLAB badge lying on the desk, its black lanyard coiled beside it
+  const zipCard = badge(desk, -0.4, 0.845, 0.36, -Math.PI / 2, 0.35, 0.14, 0.19, (g, w, h) => {
+    g.fillStyle = "#d9f02b"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#1a1a1a"; g.font = "800 96px sans-serif"; g.textAlign = "center"; g.fillText("ziplab", w / 2, h * 0.42);
+    g.font = "600 22px sans-serif"; g.fillText("Social Media Agency", w / 2, h * 0.42 + 34);
+    g.fillRect(0, h * 0.66, w, h * 0.34); g.fillStyle = "#d9f02b"; g.font = "700 38px sans-serif"; g.fillText("Sosyal Medya", w / 2, h * 0.8); g.fillText("Ekibi", w / 2, h * 0.8 + 42);
+  });
+  const coil = []; for (let i = 0; i <= 36; i += 1) { const a = i / 36 * Math.PI * 2.2 + 0.4, r = 0.11 + 0.02 * Math.sin(i); coil.push([-0.7 + Math.cos(a) * r * 1.2, 0.837 + i * 0.0002, 0.3 + Math.sin(a) * r]); }
+  ribbon(desk, coil, 0.03, strapMaterial("#1b1b1f", "ziplab", "#d9f02b"), new THREE.Vector3(0, 1, 0), 120);
+  secret(desk, -0.45, 1.05, 0.33, "<b>Ziplab badge</b>Sosyal medya ekibi. My internship: posts and reels for the agency and its clients.");
+
+  // 3. AI VIDEO FEST badge hanging from the corner of the screen
+  ribbon(desk, [[0.74, 1.8, -0.21], [0.83, 1.835, -0.215], [0.9, 1.8, -0.24], [0.905, 1.6, -0.21], [0.88, 1.42, -0.19]], 0.03, strapMaterial("#141414"), new THREE.Vector3(0, 0, 1));
+  ribbon(desk, [[0.74, 1.8, -0.29], [0.83, 1.835, -0.285], [0.9, 1.8, -0.26], [0.86, 1.6, -0.2], [0.86, 1.42, -0.19]], 0.03, strapMaterial("#141414"), new THREE.Vector3(0, 0, 1));
+  badge(desk, 0.87, 1.3, -0.185, 0.05, 0.08, 0.11, 0.17, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, w, h); grd.addColorStop(0, "#1b1530"); grd.addColorStop(1, "#30235a");
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    const t = g.createLinearGradient(0, 0, w, 0); t.addColorStop(0, "#ff4f6d"); t.addColorStop(0.5, "#ffa24a"); t.addColorStop(1, "#7a7cff");
+    g.fillStyle = t; g.font = "900 120px sans-serif"; g.fillText("AI", 30, 150);
+    g.fillStyle = "#ffffff"; g.font = "800 46px sans-serif"; g.fillText("VIDEO", 30, 205); g.fillText("FEST", 30, 252);
+    g.font = "800 58px sans-serif"; g.fillText("17", 250, 110); g.fillText("04", 250, 170); g.fillText("26", 250, 230);
+    g.fillStyle = "#f2f2f2"; g.fillRect(30, h - 150, w - 60, 52); g.fillStyle = "#333"; g.font = "italic 28px sans-serif"; g.fillText("Aybüke Ulu", 50, h - 114);
+    g.fillStyle = "#ffffff"; g.font = "700 30px sans-serif"; g.textAlign = "center"; g.fillText("EKİP", w / 2, h - 50);
+  });
+  secret(desk, 0.87, 1.55, -0.15, "<b>AI Video Fest</b>17.04.26. My badge from the festival team: EKİP.");
+
+  // 4. mirrorless camera with a lens and a strap, on the coffee table
+  const cam = group(table, 0.2, 0.468, 0.4, -0.55);
+  soft(cam, 0.27, 0.15, 0.075, 0.018, DARK, 0, 0.075, 0);
+  soft(cam, 0.06, 0.15, 0.06, 0.02, mat("#1d1c21", { roughness: 0.9 }), 0.11, 0.075, 0.035);
+  soft(cam, 0.09, 0.05, 0.08, 0.012, DARK, -0.05, 0.165, -0.005);
+  soft(cam, 0.27, 0.012, 0.075, 0.004, SILVER, 0, 0.151, 0);
+  cyl(cam, 0.022, 0.022, 0.016, mat("#3a3940", { roughness: 0.4, metalness: 0.5 }), 0.07, 0.165, -0.005);
+  cyl(cam, 0.012, 0.012, 0.012, SILVER, 0.105, 0.162, 0.02);
+  box(cam, 0.03, 0.006, 0.025, SILVER, -0.05, 0.193, -0.005);
+  const grooves = canvasTexture(256, 16, (g, w, h) => { g.fillStyle = "#1c1b20"; g.fillRect(0, 0, w, h); g.fillStyle = "#3a3940"; for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 3, h); });
+  grooves.wrapS = THREE.RepeatWrapping; grooves.repeat.set(4, 1);
+  const lensParts = [[0.05, 0.05, 0.012, SILVER, 0.044], [0.046, 0.046, 0.05, DARK, 0.075], [0.047, 0.047, 0.035, new THREE.MeshStandardMaterial({ map: grooves, roughness: 0.8 }), 0.117], [0.044, 0.044, 0.02, DARK, 0.144]];
+  lensParts.forEach(([rt, rb, hgt, m, zz]) => { const c = cyl(cam, rt, rb, hgt, m, -0.01, 0.07, zz); c.rotation.x = Math.PI / 2; });
+  const glass = cyl(cam, 0.034, 0.034, 0.004, mat("#284a7a", { roughness: 0.02, metalness: 0.9, envMapIntensity: 2 }), -0.01, 0.07, 0.155); glass.rotation.x = Math.PI / 2;
+  ribbon(cam, [[-0.14, 0.12, 0], [-0.2, 0.02, 0.05], [-0.16, -0.02, 0.22], [0.05, -0.02, 0.28], [0.2, -0.02, 0.16], [0.14, 0.12, 0]], 0.025, strapMaterial("#2b2a30", "α", "#888"), new THREE.Vector3(0, 1, 0));
+  secret(cam, 0, 0.36, 0, "<b>My camera</b>Photography is how I notice things: light, colour and small moments.");
+
+  // coffee mug on the desk (no note, just life)
+  const mugTex = canvasTexture(256, 96, (g, w, h) => { g.fillStyle = "#fbf8f2"; g.fillRect(0, 0, w, h); g.fillStyle = "#b9a8de"; g.fillRect(0, h * 0.7, w, h * 0.12); });
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.16, 40, 1, true), new THREE.MeshStandardMaterial({ map: mugTex, roughness: 0.35, side: THREE.DoubleSide }));
+  mug.position.set(0.82, 0.925, 0.16); mug.castShadow = true; desk.add(mug);
+  cyl(desk, 0.068, 0.068, 0.01, WHITE, 0.82, 0.848, 0.16);
+  cyl(desk, 0.07, 0.07, 0.004, mat("#4a2a18", { roughness: 0.15 }), 0.82, 0.98, 0.16);
+  const handle = put(desk, new THREE.TorusGeometry(0.042, 0.011, 12, 24), WHITE, 0.9, 0.93, 0.16); handle.rotation.y = 0;
+  const steamTex = canvasTexture(64, 128, (g, w, h) => { const grd = g.createLinearGradient(0, h, 0, 0); grd.addColorStop(0, "rgba(255,255,255,0.7)"); grd.addColorStop(1, "rgba(255,255,255,0)"); g.strokeStyle = grd; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(32, h); g.bezierCurveTo(10, h * 0.7, 54, h * 0.45, 28, 4); g.stroke(); });
+  [0, 1.2].forEach((r, i) => { const s1 = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.16), new THREE.MeshBasicMaterial({ map: steamTex, transparent: true, depthWrite: false, opacity: 0.6, side: THREE.DoubleSide })); s1.position.set(0.82 + i * 0.015, 1.07, 0.16); s1.rotation.y = r; desk.add(s1); });
+
+  // 5. spiral notebook with handwriting and a pen, on the chaise
+  const noteTex = canvasTexture(400, 280, (g, w, h) => { g.fillStyle = "#fffaf0"; g.fillRect(0, 0, w, h); g.strokeStyle = "#b8c6e2"; g.lineWidth = 2; for (let y = 34; y < h; y += 20) { g.beginPath(); g.moveTo(14, y); g.lineTo(w - 14, y); g.stroke(); } g.strokeStyle = "#5a4f86"; g.lineWidth = 3; for (let y = 32; y < h - 20; y += 20) { const x0 = y < 60 ? 30 : 24; g.beginPath(); g.moveTo(x0, y - 4); for (let x = x0; x < w * (0.42 + ((y * 7) % 30) / 100); x += 6) g.lineTo(x, y - 4 - Math.sin(x * 0.55 + y) * 3.5); g.stroke(); } g.fillStyle = "#e9d9c2"; g.fillRect(w / 2 - 3, 0, 6, h); });
+  const book = group(lounge, -1.6, 0.575, 1.35, 0.5);
+  soft(book, 0.54, 0.02, 0.37, 0.008, mat("#b9a8de"), 0, 0, 0);
+  const pages = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.34), [WHITE, WHITE, new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.9 }), WHITE, WHITE, WHITE]);
+  pages.position.y = 0.018; pages.castShadow = true; book.add(pages);
+  for (let i = 0; i < 12; i += 1) { const r = put(book, new THREE.TorusGeometry(0.014, 0.0025, 8, 16), SILVER, 0, 0.022, -0.15 + i * 0.027); r.rotation.y = Math.PI / 2; }
+  const pen = group(book, 0.12, 0.04, 0.02, 0.6);
+  const barrel = cyl(pen, 0.007, 0.007, 0.16, mat("#e8bd52", { roughness: 0.3 }), 0, 0, 0); barrel.rotation.z = Math.PI / 2;
+  const tip = put(pen, new THREE.ConeGeometry(0.007, 0.022, 16), SILVER, 0.091, 0, 0); tip.rotation.z = -Math.PI / 2;
+  secret(lounge, -1.6, 0.85, 1.35, "<b>My notebook</b>I learn by writing things down by hand. Every project starts here.");
+
   // ---------- plants and a floor lamp ----------
   const leafGeometry = new THREE.SphereGeometry(1, 14, 10);
   function leaf(parent, x, y, z, size, material) {
@@ -411,14 +541,128 @@ function build() {
     } else {
       glide = {
         fromPos: camPos.clone(), fromLook: camLook.clone().add(new THREE.Vector3(look.x, look.y, 0)),
-        toPos: new THREE.Vector3().fromArray(view.pos), toLook: new THREE.Vector3().fromArray(view.look), t: 0, seconds
+        toPos: new THREE.Vector3().fromArray(view.pos), toLook: new THREE.Vector3().fromArray(view.look), t: 0, seconds,
+        via: view.via ? new THREE.Vector3().fromArray(view.via) : null
       };
     }
     look.x = look.y = look.goalX = look.goalY = 0;
   }
+  // ---------- WALKING: the visitor moves through the room ----------
+  const WALK = { speed: CONFIG.WALK_SPEED, turn: CONFIG.WALK_TURN_SPEED, eye: CONFIG.WALK_EYE_HEIGHT, drag: 0.0045, body: 0.3 };
+  const walk = { on: false, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, saved: null, moved: 0 };
+  const keys = new Set();
+  const joy = { x: 0, y: 0 };
+  const BOUNDS = { minX: -5.05, maxX: 5.15, minZ: -4.55, maxZ: 8.65 };
+  const blockers = [];
+  scene.updateMatrixWorld(true);
+  function block(obj, lx, lz, r) { const v = new THREE.Vector3(lx, 0, lz); obj.localToWorld(v); blockers.push([v.x, v.z, r]); }
+  for (let lx = -1.25; lx <= 1.26; lx += 0.5) block(desk, lx, 0, 0.62);
+  block(chair, 0, 0, 0.45);
+  for (let lx = -2.0; lx <= 2.01; lx += 0.5) block(lounge, lx, -0.05, 0.7);
+  block(lounge, -1.75, 1.15, 0.85);
+  block(table, 0, 0, 0.9);
+  block(amber, 0, 0, 0.55);
+  block(armchair, 0, 0, 0.85);
+  block(fig, 0, 0, 0.45);
+  block(floorLamp, 0, 0, 0.35);
+  function collide() {
+    for (const [bx, bz, r] of blockers) {
+      const dx = walk.x - bx, dz = walk.z - bz, d = Math.hypot(dx, dz), min = r + WALK.body;
+      if (d < min && d > 1e-4) { walk.x = bx + (dx / d) * min; walk.z = bz + (dz / d) * min; }
+    }
+    walk.x = THREE.MathUtils.clamp(walk.x, BOUNDS.minX, BOUNDS.maxX);
+    walk.z = THREE.MathUtils.clamp(walk.z, BOUNDS.minZ, BOUNDS.maxZ);
+  }
+  function applyWalk() {
+    const c = Math.cos(walk.pitch);
+    camPos.set(walk.x, walk.y, walk.z);
+    camLook.set(walk.x + Math.sin(walk.yaw) * c, walk.y + Math.sin(walk.pitch), walk.z + Math.cos(walk.yaw) * c);
+  }
+  function startWalk() {
+    if (walk.on || glide) return;
+    const dir = camLook.clone().add(new THREE.Vector3(look.x, look.y, 0)).sub(camPos).normalize();
+    walk.yaw = Math.atan2(dir.x, dir.z);
+    walk.pitch = Math.asin(dir.y);
+    walk.x = camPos.x; walk.y = camPos.y; walk.z = camPos.z;
+    look.x = look.y = look.goalX = look.goalY = 0;
+    walk.on = true; walk.moved = 0;
+    hero.classList.add("walking");
+  }
+  function stopWalk() {
+    walk.on = false; walk.saved = null; keys.clear(); joy.x = joy.y = 0;
+    hero.classList.remove("walking");
+    glideTo("home", CONFIG.CAMERA_GLIDE_SECONDS);
+  }
+  function stepWalk(dt) {
+    let fwd = 0, side = 0, turn = 0;
+    if (keys.has("w") || keys.has("arrowup")) fwd += 1;
+    if (keys.has("s") || keys.has("arrowdown")) fwd -= 1;
+    if (keys.has("a")) side -= 1;
+    if (keys.has("d")) side += 1;
+    if (keys.has("arrowleft")) turn += 1;
+    if (keys.has("arrowright")) turn -= 1;
+    fwd -= joy.y; side += joy.x;
+    const amount = Math.hypot(fwd, side);
+    if (amount > 1) { fwd /= amount; side /= amount; }
+    walk.yaw += turn * WALK.turn * dt;
+    const fx = Math.sin(walk.yaw), fz = Math.cos(walk.yaw);
+    walk.x += (fx * fwd - fz * side) * WALK.speed * dt;
+    walk.z += (fz * fwd + fx * side) * WALK.speed * dt;
+    collide();
+    walk.moved += Math.min(amount, 1) * dt;
+    const bob = amount > 0.05 && !reduceMotion ? Math.sin(performance.now() / 140) * 0.012 : 0;
+    walk.y += (WALK.eye - walk.y) * Math.min(1, dt * 2.5);
+    applyWalk();
+    camPos.y += bob;
+    if (walk.moved > 2.5) hint.classList.add("gone");
+  }
+
+  // walking controls: keys, joystick on touch screens, a way back to the door
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const ui = document.createElement("div");
+  ui.className = "walk-ui";
+  ui.innerHTML = `<p class="walk-hint">${coarse ? "Walk with the joystick · swipe to look · tap an object to step into it" : "Walk in with W A S D or the arrow keys · drag to look · click an object to step into it"}</p>
+    <button type="button" class="walk-exit">↺ Back to the door</button>
+    <div class="joy" aria-hidden="true"><span></span></div>`;
+  hero.appendChild(ui);
+  const hint = ui.querySelector(".walk-hint");
+  ui.querySelector(".walk-exit").addEventListener("click", stopWalk);
+  const joyEl = ui.querySelector(".joy"), knob = joyEl.querySelector("span");
+  let joyId = null;
+  function joyMove(event) {
+    const r = joyEl.getBoundingClientRect(), max = r.width / 2 - 12;
+    let dx = event.clientX - (r.left + r.width / 2), dy = event.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy); if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.x = dx / max; joy.y = dy / max;
+  }
+  joyEl.addEventListener("pointerdown", event => { joyId = event.pointerId; joyEl.setPointerCapture(joyId); startWalk(); joyMove(event); event.preventDefault(); });
+  joyEl.addEventListener("pointermove", event => { if (event.pointerId === joyId) joyMove(event); });
+  const joyEnd = () => { joyId = null; joy.x = joy.y = 0; knob.style.transform = ""; };
+  joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
+
+  const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
+  window.addEventListener("keydown", event => {
+    const k = event.key.toLowerCase();
+    if (!MOVE_KEYS.includes(k) || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest && event.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (hero.getBoundingClientRect().bottom < window.innerHeight * 0.6) return; // the room is scrolled away
+    event.preventDefault();
+    keys.add(k); startWalk();
+  });
+  window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
+  window.addEventListener("blur", () => keys.clear());
+
   window.ROOM = {
-    focus(id) { glideTo(id, CONFIG.CAMERA_GLIDE_SECONDS); },
-    home(instant) { glideTo("home", instant ? 0 : CONFIG.CAMERA_GLIDE_SECONDS); }
+    focus(id) {
+      if (walk.on) walk.saved = { x: walk.x, y: walk.y, z: walk.z, yaw: walk.yaw, pitch: walk.pitch };
+      keys.clear(); joyEnd();
+      glideTo(id, CONFIG.CAMERA_GLIDE_SECONDS);
+    },
+    home(instant) {
+      if (walk.on && walk.saved) { Object.assign(walk, walk.saved); walk.saved = null; glide = null; applyWalk(); return; }
+      glideTo("home", instant ? 0 : CONFIG.CAMERA_GLIDE_SECONDS);
+    }
   };
 
   // points in the room that the labelled spots follow on screen
@@ -453,6 +697,14 @@ function build() {
   let press = null;
   canvas.addEventListener("pointermove", event => {
     const rect = canvas.getBoundingClientRect();
+    if (walk.on && press) {
+      walk.yaw += (event.clientX - press.lastX) * WALK.drag; // drag the room like a photo sphere
+      walk.pitch = THREE.MathUtils.clamp(walk.pitch + (event.clientY - press.lastY) * WALK.drag, -0.9, 0.6);
+      press.lastX = event.clientX; press.lastY = event.clientY;
+      if (!glide) applyWalk();
+      return;
+    }
+    if (walk.on && event.pointerType === "mouse") { if (!glide) setHot(objectAt(event.clientX, event.clientY)); return; }
     if (event.pointerType === "mouse") {
       look.goalX = (((event.clientX - rect.left) / rect.width) * 2 - 1) * CONFIG.LOOK_RANGE_X;
       look.goalY = -(((event.clientY - rect.top) / rect.height) * 2 - 1) * CONFIG.LOOK_RANGE_Y;
@@ -461,7 +713,7 @@ function build() {
       look.goalX = THREE.MathUtils.clamp(press.lookX - ((event.clientX - press.x) / rect.width) * CONFIG.LOOK_RANGE_X * 3, -CONFIG.LOOK_RANGE_X * 1.8, CONFIG.LOOK_RANGE_X * 1.8);
     }
   });
-  canvas.addEventListener("pointerdown", event => { press = { x: event.clientX, y: event.clientY, lookX: look.goalX }; });
+  canvas.addEventListener("pointerdown", event => { press = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, lookX: look.goalX }; });
   canvas.addEventListener("pointerup", event => {
     const moved = press ? Math.hypot(event.clientX - press.x, event.clientY - press.y) : 0;
     press = null;
@@ -512,9 +764,14 @@ function build() {
     if (glide) {
       glide.t = Math.min(1, glide.t + dt / glide.seconds);
       const e = glide.t < 0.5 ? 4 * glide.t * glide.t * glide.t : 1 - Math.pow(-2 * glide.t + 2, 3) / 2;
-      camPos.lerpVectors(glide.fromPos, glide.toPos, e);
+      if (glide.via) { // a soft curve: start → in front of the object → into it
+        const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e;
+        camPos.set(0, 0, 0).addScaledVector(glide.fromPos, a).addScaledVector(glide.via, b).addScaledVector(glide.toPos, c);
+      } else camPos.lerpVectors(glide.fromPos, glide.toPos, e);
       camLook.lerpVectors(glide.fromLook, glide.toLook, e);
       if (glide.t >= 1) glide = null;
+    } else if (walk.on) {
+      stepWalk(dt);
     } else {
       const ease = reduceMotion ? 1 : Math.min(1, dt * 3.5);
       look.x += (look.goalX - look.x) * ease;
@@ -540,6 +797,16 @@ function build() {
       el.style.top = `${(-point.y * 0.5 + 0.5) * height}px`;
     });
 
+    secrets.forEach(({ o, el }) => {
+      o.getWorldPosition(point);
+      const near = point.distanceTo(camera.position) < CONFIG.NOTE_DISTANCE;
+      point.project(camera);
+      // low things (a camera on the table) can sit just under the bottom edge: keep their note on screen
+      const show = near && point.z < 1 && Math.abs(point.x) < 1 && point.y > -1.25 && point.y < 0.95;
+      el.classList.toggle("show", show);
+      el.style.left = `${THREE.MathUtils.clamp((point.x * 0.5 + 0.5) * width, 120, width - 120)}px`;
+      el.style.top = `${Math.min((-point.y * 0.5 + 0.5) * height, height - 16)}px`;
+    });
     renderer.render(scene, camera);
   }
   canvas.style.cursor = "grab";

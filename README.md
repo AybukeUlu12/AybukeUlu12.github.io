@@ -7,13 +7,13 @@ A 3D studio by the sea that introduces me and brings together the work I made in
 
 ## Interaction promise
 
-Stay a while: the day in my studio moves with you. Visitors look around the room and choose an object. Every corner they explore carries the light one step from morning towards sunset, and the rest of the site takes on the colour of that hour.
+Stay a while: the day in my studio moves with you. Visitors walk through the room, look around and choose an object. Every corner they explore carries the light one step from morning towards sunset, and the rest of the site takes on the colour of that hour.
 
 ## Premises
 
 | Premise | In the experience | In the code |
 |---|---|---|
-| **Agency** | Visitors choose where to look and which object or menu item to open, in any order. | `assets/room.js`: looking around, choosing an object, the camera glide (`VIEWS`, `glideTo`). `assets/site.js`: `explore()` and the three inputs. |
+| **Agency** | Visitors walk through the room (W A S D / arrow keys, or a joystick on phones), choose where to look and which object or menu item to open, in any order. Small hidden details (a camera, a notebook, badges) show a note when you walk close. Clicking an object dives into it and opens its section; coming back puts you where you stood. | `assets/room.js`: walking (`walk`, `stepWalk`, `blockers` for walls and furniture), the hidden details (`secret`), choosing an object and the dive (`VIEWS` with `via`, `glideTo`). `assets/site.js`: `explore()`, the three inputs and the `WALK_…` / `NOTE_DISTANCE` rules in `CONFIG`. |
 | **Temporality** | The day has four stages (Morning, Afternoon, Golden hour, Sunset). It moves forward only when a corner is explored. | `assets/site.js`: `CONFIG.STAGES`, `stageIndex()`, `applyStage()`. `assets/room.js`: `setGoal()` and `applyLight()`. |
 
 The two depend on each other: a choice (Agency) is what moves time (Temporality).
