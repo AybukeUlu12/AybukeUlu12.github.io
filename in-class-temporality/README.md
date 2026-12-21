@@ -51,11 +51,13 @@ Watch whether they start to wait for the echo, or plan their moves so the echo "
 
 ## Test with one person
 
-[Write here: who tried it, what they did in A and in B, and one change you noticed in how they anticipated the echo.]
+I asked a classmate to try both versions of Lag Mirror. In A, the echo followed their movements immediately, like a normal mirror. In B, the echo repeated their movements three seconds later. At first, they moved freely, but after a while they started waiting for the echo and trying to predict its next movement. This showed how changing the timing can affect the way a person interacts with the same system.
 
 ## AI note
 
-[Write here: which AI tool you used and for what, and one real example of something you changed or rejected.]
+I came up with the idea of Lag Mirror, a mirror that replays the user's movements with a time delay. I wanted to explore how changing the timing of an interaction could change the way a person experiences it. I used ChatGPT to develop and refine my idea, and Claude to implement the concept by writing the code and preparing the project structure.
+
+- **One thing I changed:** When I checked the project against the brief, the diagram of the present action, the stored history and the replay offset was missing, and the README was too short. I added the diagram to the page and completed the README.
 
 ## Credits
 
