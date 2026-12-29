@@ -1,78 +1,108 @@
 // =============================================================
 // Tomorrow's Front Page — script.js
-// Sıra: DESIGN (kurallar ve sayılar) → STATE (durum) → INPUT (girdiler)
-//       → RULE (kural: seçimlerden haberi kurmak) → OUTPUT (gazeteyi çizmek)
+// Sıra: DESIGN (kurallar ve metinler) → STATE (durum) → INPUT (girdiler)
+//       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
 // =============================================================
-import { drawScene, ZONES, SCENE_W, SCENE_H } from "./scene.js";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js";
+import { sound } from "./sound.js";
 
-// ---------- DESIGN: bütün kurallar ve sayılar burada ----------
+// ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
 const DESIGN = {
-  // Kadraj (frame)
-  FRAME_RATIO: 16 / 9,     // gazete fotoğrafının oranı
-  FRAME_START_W: 400,      // ilk kadraj genişliği (sahne 800 birim genişliğinde)
-  FRAME_MIN_W: 220,        // en dar kadraj: tek bir şeye odaklanır
-  FRAME_MAX_W: 800,        // en geniş kadraj: bütün meydan
-  MOVE_STEP: 20,           // ok tuşuyla bir adım
-  MOVE_STEP_FAST: 60,      // Shift + ok tuşu
-  ZOOM_STEP: 1.15,         // + / − ile ne kadar büyür ya da küçülür
-  WIDE_FRAME: 0.85,        // kadraj sahnenin %85'inden genişse "geniş bakış" sayılır
-  SEEN: 0.35,              // bir unsurun kadrajda "görüldü" sayılması için ne kadarı içeride olmalı
-  CROP_WEIGHT: 1.5,        // kadrajın tona etkisi (kelime ve tanığa göre)
+  // Kadraj
+  FRAME_RATIO: 16 / 9,
+  FRAME_START_W: 760,      // ilk kadraj genişliği (fotoğraf 1536 piksel)
+  FRAME_MIN_W: 400,        // en dar kadraj: tek bir şeye odaklanır
+  FRAME_MAX_W: 1536,       // en geniş kadraj: bütün meydan
+  MOVE_STEP: 40,           // ok tuşuyla bir adım
+  MOVE_STEP_FAST: 120,     // Shift + ok tuşu
+  ZOOM_STEP: 1.15,
+  WIDE_FRAME: 0.85,        // kadraj fotoğrafın %85'inden genişse "geniş bakış"
+  SEEN: 0.35,              // bir unsurun "görüldü" sayılması için ne kadarı kadrajda olmalı
+  CROP_WEIGHT: 1.5,        // kadrajın tona etkisi
+  MAX_SCENE_SENTENCES: 3,  // 2. paragrafta en fazla kaç unsur cümlesi
 
-  // Kelime: manşetin öznesi ve tona etkisi (eksi = sıcak, artı = alarm)
+  // 2 · Kelime: manşetin öznesi, ilk cümledeki hâli ve tona etkisi (eksi = sıcak, artı = alarm)
   WORDS: {
-    celebrate: { tone: -2,  subject: "Thousands celebrate" },
-    gather:    { tone: 0,   subject: "Crowds gather" },
-    panic:     { tone: 1.5, subject: "Panic spreads" },
-    riot:      { tone: 2.5, subject: "Riot breaks out" },
+    celebrate: { tone: -2.5, subject: "Thousands celebrate",  clause: "thousands celebrated in the square" },
+    dance:     { tone: -1.5, subject: "Crowds dance",         clause: "crowds danced along the quay" },
+    gather:    { tone: 0,    subject: "Crowds gather",        clause: "crowds gathered in the square" },
+    clash:     { tone: 1.5,  subject: "Crowds clash",         clause: "crowds clashed near the quay" },
+    panic:     { tone: 2,    subject: "Panic spreads",        clause: "panic spread through the crowd" },
+    riot:      { tone: 3,    subject: "Riot breaks out",      clause: "a riot broke out on the quay" },
   },
 
-  // Tanıklar: söz, kim, tona etkisi ve haberde hangi gerçeği taşıdığı
+  // 3 · Tanıklar: söz, kim, tona etkisi, habere taşıdığı gerçekler ve ses tonuna göre ek cümle
   WITNESSES: [
-    { id: "selin", quote: "It was the most beautiful night this city has had in years.", who: "Selin, 24, student", tone: -1, covers: ["singing"],
-      close: "For many in the square, the night ended in song." },
-    { id: "mert", quote: "I heard a bang and everyone started running.", who: "Mert, shop owner", tone: 1, covers: ["bang"],
-      close: "Shop owners near the quay say they want answers." },
-    { id: "deniz", quote: "We were just singing. Then the smoke came.", who: "Deniz, street musician", tone: 0, covers: ["singing", "bang"],
-      close: "Musicians who played in the square say they hope to return." },
-    { id: "city", quote: "Police were called at 23:40.", who: "Port Lira City Hall", tone: 0.5, covers: ["police"],
-      close: "City Hall said it would review the night's events." },
+    { id: "selin",   quote: "It was the most beautiful night this city has had in years.", who: "Selin, 24, student", tone: -1.2, covers: ["singing"],
+      after: { warm: "She stayed until the last song.", alarm: "She says she left before the smoke reached the square." } },
+    { id: "emma",    quote: "I thought the bang was part of the show.", who: "Emma, a visitor from Lyon", tone: -0.5, covers: ["bang", "fireworks"],
+      after: { warm: "She was still filming when the music started again.", alarm: "Only later did she realise people were running." } },
+    { id: "deniz",   quote: "We were just singing. Then the smoke came.", who: "Deniz, street musician", tone: 0, covers: ["singing", "bang"],
+      after: { warm: "His band played on for another hour.", alarm: "His band packed up and left their instruments behind." } },
+    { id: "mert",    quote: "I heard a bang and everyone started running.", who: "Mert, shop owner", tone: 1, covers: ["bang"],
+      after: { warm: "He says the square calmed down within minutes.", alarm: "He closed his shutters and waited inside." } },
+    { id: "kaya",    quote: "We moved people away from the quay for their safety.", who: "Officer Kaya, Port Lira Police", tone: 1.5, covers: ["police", "barrier"],
+      after: { warm: "Officers left the square shortly after midnight.", alarm: "Officers stayed on the quay until the early hours." } },
+    { id: "post",    quote: "Something EXPLODED at the harbour?? Stay away!!", who: "a post shared 4,000 times overnight", tone: 2.2, covers: [],
+      after: { warm: "By morning, many replies said it was only fireworks.", alarm: "By morning, it had been shared across the country." } },
   ],
 
-  // Gerçekler: her okur için aynı. zone = fotoğrafta hangi unsura bağlı olduğu.
+  // 4 · Haber neyle başlasın? Gerçekler her okur için aynı. zone = fotoğrafta bağlı olduğu unsur.
   FACTS: [
-    { id: "fireworks", zone: "fireworks", text: "Fireworks began over the harbour at 23:30." },
-    { id: "singing",   zone: "crowd",     text: "People were singing in the square." },
-    { id: "bang",      zone: "smoke",     text: "At 23:39 there was a loud bang near the quay, and smoke spread." },
-    { id: "barrier",   zone: "barrier",   text: "A barrier fell and people moved to the side streets." },
-    { id: "police",    zone: "police",    text: "Police were called at 23:40. No one was seriously hurt." },
+    { id: "fireworks", zone: "fireworks", label: "the fireworks", text: "Fireworks began over the harbour at 23:30.",
+      lede: "Fireworks lit up Port Lira's harbour at 23:30 last night, and {clause}." },
+    { id: "singing",   zone: "crowd",     label: "the singing", text: "People were singing in the square.",
+      lede: "Songs filled the harbour square last night as {clause}." },
+    { id: "bang",      zone: "smoke",     label: "the bang", text: "At 23:39 there was a loud bang near the quay, and smoke spread.",
+      lede: "A loud bang shook the harbour at 23:39 last night, and {clause}." },
+    { id: "barrier",   zone: ["barrier", "running"],   label: "the fallen barrier", text: "A barrier fell and people moved to the side streets.",
+      lede: "A barrier came down on the quay last night as {clause}." },
+    { id: "police",    zone: "police",    label: "the police call", text: "Police were called at 23:40. No one was seriously hurt.",
+      lede: "Police were called to the harbour at 23:40 last night after {clause}." },
   ],
 
   // Manşetteki ayrıntı: kadrajda en çok yer kaplayan unsura göre
   DETAIL: {
-    fireworks: "under the fireworks",
-    crowd: "in the harbour square",
-    smoke: "as smoke fills the quay",
-    police: "as police arrive",
-    barrier: "as barriers fall",
-    wide: "on a night of fireworks and smoke",
+    fireworks: "under the fireworks", crowd: "in the harbour square", smoke: "as smoke fills the quay",
+    police: "as police arrive", barrier: "as barriers fall", running: "as people flee the quay", wide: "on a night of fireworks and smoke",
   },
+  LABEL: { fireworks: "fireworks", crowd: "the crowd and the band", smoke: "smoke", police: "police lights", barrier: "a fallen barrier", running: "people running" },
   CAPTION: {
-    fireworks: "fireworks over the harbour",
-    crowd: "the crowd under the string lights",
-    smoke: "smoke drifting across the quay",
-    police: "police lights",
-    barrier: "a fallen barrier",
+    fireworks: "fireworks over the harbour", crowd: "the crowd and the band under the string lights",
+    smoke: "smoke drifting across the quay", police: "police lights", barrier: "a fallen barrier",
+    running: "people hurrying away from the quay",
+  },
+  // 2. paragraf: kadrajda görünen her unsur için bir cümle, haberin tonuna göre üç hâli var
+  SCENE: {
+    fireworks: { warm: "Gold and pink fireworks burst over the water, and phones went up all along the quay.",
+                 mixed: "Fireworks kept bursting over the water while the crowd looked around.",
+                 alarm: "Even as fireworks kept exploding overhead, many people were looking for a way out." },
+    crowd:     { warm: "Under the string lights, a street band played and families sang along.",
+                 mixed: "Under the string lights, the music stopped, then started again.",
+                 alarm: "Near the string lights, the music stopped and the crowd pressed together." },
+    smoke:     { warm: "A cloud of smoke drifted across the quay, and some people stepped back to watch.",
+                 mixed: "A cloud of smoke drifted across the quay, and no one seemed sure where it came from.",
+                 alarm: "Thick smoke rolled across the quay, and people covered their faces." },
+    police:    { warm: "A police car waited quietly at the edge of the square.",
+                 mixed: "Blue and red lights flashed at the edge of the square.",
+                 alarm: "Police lights flashed through the smoke as officers moved in." },
+    barrier:   { warm: "A barrier was knocked over in the rush to see the show.",
+                 mixed: "A barrier lay on the ground near the quay.",
+                 alarm: "A barrier was torn down as people pushed to get out." },
+    running:   { warm: "A few people wandered off towards the side streets.",
+                 mixed: "Some people hurried away from the quay.",
+                 alarm: "People ran from the quay towards the side streets." },
+    none:      { warm: "The photo shows little of the square itself.", mixed: "The photo shows little of the square itself.", alarm: "The photo shows little of the square itself." },
   },
 
-  // Ton → haberin ruh hâli. max: o ruh hâline düşmek için tonun üst sınırı.
+  // Ton → haberin ruh hâli. band: metinlerin hangi hâlinin kullanılacağı. week: bir hafta sonra.
   MOODS: [
-    { id: "joy",   max: -3,  week: "festival" },
-    { id: "warm",  max: -1,  week: "festival" },
-    { id: "mixed", max: 1.5, week: "paused" },
-    { id: "tense", max: 3.5, week: "closed" },
-    { id: "alarm", max: Infinity, week: "closed" },
+    { id: "joy",   max: -3.5, band: "warm",  week: "festival" },
+    { id: "warm",  max: -1,   band: "warm",  week: "festival" },
+    { id: "mixed", max: 1.5,  band: "mixed", week: "paused" },
+    { id: "tense", max: 4,    band: "alarm", week: "closed" },
+    { id: "alarm", max: Infinity, band: "alarm", week: "closed" },
   ],
   PREFIX: { joy: "A night to remember: ", alarm: "Chaos at the harbour: " },
   DECK: {
@@ -82,63 +112,77 @@ const DESIGN = {
     tense: "A loud bang and thick smoke send people towards the side streets.",
     alarm: "Police are called as the crowd scatters and barriers fall.",
   },
-  BODY: {
-    joy:   ["Port Lira's harbour square filled last night as thousands came for the last fireworks of the holidays. Families, students and street musicians stayed long after the final burst.",
-            "Cafés along the quay stayed open past midnight, and many people lingered by the water until the early hours."],
-    warm:  ["The harbour square was full last night for the holiday fireworks. A loud bang near the quay surprised some, but most stayed on to watch.",
-            "By midnight the crowd was singing again under the string lights."],
-    mixed: ["Fireworks and smoke filled the harbour square last night. Some people say they heard a bang; others say they heard only music.",
-            "What happened near the quay at 23:39 is still not clear, and the city is asking."],
-    tense: ["A loud bang and thick smoke sent people towards the side streets late last night. Witnesses said a barrier was knocked over in the rush.",
-            "Many left the square before midnight, and several cafés closed early."],
-    alarm: ["A bang, smoke and a falling barrier turned the harbour square into chaos last night. People ran towards the side streets as police were called.",
-            "Blue and red lights could be seen along the quay for more than an hour."],
+  CLOSING: {
+    joy:   "Cafés along the quay stayed open past midnight, and many people lingered by the water until the early hours.",
+    warm:  "By midnight, most of the crowd was singing again.",
+    mixed: "What happened near the quay at 23:39 is still not clear, and the city is asking.",
+    tense: "Many left the square before midnight, and several cafés closed early.",
+    alarm: "Blue and red lights could be seen along the quay for more than an hour.",
   },
-  // One week later: haberin şehri nasıl değiştirdiği
+
+  // Bir hafta sonra: meydan ve insanlar
   WEEK: {
     festival: "Harbour Nights is extended for another week.",
     paused: "The fireworks are paused while the city decides.",
     closed: "The harbour square is now closed at night.",
   },
+  WEEK_ALT: {
+    festival: "The harbour square one week later: lanterns, a band on a stage, families dancing, small fireworks over the sea.",
+    paused: "The harbour square one week later: quiet, a lone musician, a few people at café tables, no fireworks.",
+    closed: "The harbour square one week later: closed with a row of barriers and tape, a police car and one officer, chairs chained up.",
+  },
+  FATES: {
+    selin: { festival: "Selin comes back every Friday with her friends.", paused: "Selin still talks about the fireworks. There have been none since.", closed: "Selin has not been back to the harbour at night." },
+    emma:  { festival: "Emma tells everyone in Lyon to visit Port Lira.", paused: "Emma's videos of the fireworks get thirty likes.", closed: "Emma cancels her plan to come back next summer." },
+    deniz: { festival: "Deniz now plays in the square every weekend.", paused: "Deniz plays only in the afternoons now.", closed: "Deniz no longer plays in the square. He is looking for work in another town." },
+    mert:  { festival: "Mert's shop has its best week of the year.", paused: "Mert is still asking what the bang was.", closed: "Mert's shop is busier than ever: people come to see \"where it happened\"." },
+    kaya:  { festival: "Officer Kaya is now on the festival team.", paused: "Officer Kaya writes a report that no one reads.", closed: "Officer Kaya guards an empty square every night." },
+    post:  { festival: "The post is deleted after two days.", paused: "The post is still being shared.", closed: "The post has now been shared 40,000 times." },
+  },
   STORAGE_KEY: "frontpage.lastEdition", // önceki okurun gazetesi (sadece bu tarayıcıda)
   DATE: "Wednesday, 6 January 2027",
+  REVEAL_SECONDS: 2.6,                  // basınca fotoğrafın geri çekilme süresi
 };
 
-// ---------- STATE: okurun o anki seçimleri ----------
+// ---------- STATE ----------
 const startCrop = () => {
   const w = DESIGN.FRAME_START_W, h = w / DESIGN.FRAME_RATIO;
   return { x: (SCENE_W - w) / 2, y: (SCENE_H - h) / 2, w, h };
 };
-let state = { crop: startCrop(), framed: false, word: null, witness: null, printed: false };
+const freshState = () => ({ crop: startCrop(), framed: false, word: null, witness: null, lead: null, printed: false });
+let state = freshState();
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ---------- elements ----------
 const $ = id => document.getElementById(id);
 const source = $("source"), frame = $("frame"), paper = $("paper");
 
-// ---------- INPUT: kadraj (sürükleme, tekerlek, klavye, düğmeler), kelime, tanık ----------
+// ---------- INPUT ----------
 function setCrop(next, byUser = true) {
   const w = Math.min(DESIGN.FRAME_MAX_W, Math.max(DESIGN.FRAME_MIN_W, next.w));
   const h = w / DESIGN.FRAME_RATIO;
-  const x = Math.min(SCENE_W - w, Math.max(0, next.x));
-  const y = Math.min(SCENE_H - h, Math.max(0, next.y));
-  state.crop = { x, y, w, h };
+  state.crop = { x: Math.min(SCENE_W - w, Math.max(0, next.x)), y: Math.min(SCENE_H - h, Math.max(0, next.y)), w, h };
   if (byUser) state.framed = true;
-  render();
+  $("soundBtn").addEventListener("click", () => {
+  const on = sound.toggle();
+  $("soundBtn").setAttribute("aria-pressed", String(on));
+  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
+  if (on) { sound.start(); renderDesk(); }
+});
+render();
 }
 function zoom(factor) {
   const c = state.crop, w = c.w / factor, h = w / DESIGN.FRAME_RATIO;
-  setCrop({ x: c.x + (c.w - w) / 2, y: c.y + (c.h - h) / 2, w }); // zoom around the centre of the frame
+  setCrop({ x: c.x + (c.w - w) / 2, y: c.y + (c.h - h) / 2, w });
 }
-
 let drag = null;
 frame.addEventListener("pointerdown", e => {
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: { ...state.crop } };
   frame.setPointerCapture(e.pointerId);
+  sound.start();
 });
 frame.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const scale = SCENE_W / source.clientWidth; // screen pixels → scene units
+  const scale = SCENE_W / source.clientWidth;
   setCrop({ ...drag.start, x: drag.start.x + (e.clientX - drag.x) * scale, y: drag.start.y + (e.clientY - drag.y) * scale });
 });
 const endDrag = () => { drag = null; };
@@ -148,7 +192,7 @@ source.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 
 frame.addEventListener("keydown", e => {
   const step = e.shiftKey ? DESIGN.MOVE_STEP_FAST : DESIGN.MOVE_STEP, c = state.crop;
   const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-  if (moves[e.key]) { e.preventDefault(); setCrop({ ...c, x: c.x + moves[e.key][0], y: c.y + moves[e.key][1] }); }
+  if (moves[e.key]) { e.preventDefault(); sound.start(); setCrop({ ...c, x: c.x + moves[e.key][0], y: c.y + moves[e.key][1] }); }
   else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoom(DESIGN.ZOOM_STEP); }
   else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoom(1 / DESIGN.ZOOM_STEP); }
 });
@@ -158,7 +202,14 @@ $("zoomOut").addEventListener("click", () => zoom(1 / DESIGN.ZOOM_STEP));
 function choose(kind, value) {
   state[kind] = value;
   $("printNote").textContent = "";
-  render();
+  $(({ word: "step2", witness: "step3", lead: "step4" })[kind]).classList.remove("missing");
+  $("soundBtn").addEventListener("click", () => {
+  const on = sound.toggle();
+  $("soundBtn").setAttribute("aria-pressed", String(on));
+  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
+  if (on) { sound.start(); renderDesk(); }
+});
+render();
 }
 
 $("print").addEventListener("click", () => {
@@ -166,7 +217,8 @@ $("print").addEventListener("click", () => {
   if (!state.framed) missing.push(["step1", "frame the photo"]);
   if (!state.word) missing.push(["step2", "choose a word"]);
   if (!state.witness) missing.push(["step3", "pick a witness"]);
-  ["step1", "step2", "step3"].forEach(id => $(id).classList.remove("missing"));
+  if (!state.lead) missing.push(["step4", "choose how the story opens"]);
+  ["step1", "step2", "step3", "step4"].forEach(id => $(id).classList.remove("missing"));
   if (missing.length) {
     missing.forEach(([id]) => $(id).classList.add("missing"));
     $("printNote").textContent = "Before the press runs: " + missing.map(m => m[1]).join(", ") + ".";
@@ -175,16 +227,21 @@ $("print").addEventListener("click", () => {
   printEdition();
 });
 $("newEdition").addEventListener("click", () => {
-  state = { crop: startCrop(), framed: false, word: null, witness: null, printed: false };
+  state = freshState();
+  previous = {};
   document.body.className = "composing";
   $("after").hidden = true; $("desk").hidden = false; $("compare").hidden = true;
-  render();
+  $("soundBtn").addEventListener("click", () => {
+  const on = sound.toggle();
+  $("soundBtn").setAttribute("aria-pressed", String(on));
+  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
+  if (on) { sound.start(); renderDesk(); }
+});
+render();
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 });
 
 // ---------- RULE: seçimlerden haberi kurmak ----------
-// Kadrajın her unsurla örtüşmesini ölçer.
-// share: kadrajın ne kadarını o unsur kaplıyor. seen: unsurun ne kadarı kadrajda.
 function measure(crop) {
   const area = crop.w * crop.h;
   return ZONES.map(z => {
@@ -194,6 +251,8 @@ function measure(crop) {
     return { id: z.id, tone: z.tone, share: overlap / area, seen: overlap / (z.w * z.h) };
   });
 }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const listing = list => (list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0]);
 
 function buildEdition(s) {
   const parts = measure(s.crop);
@@ -202,63 +261,72 @@ function buildEdition(s) {
   const cropTone = parts.reduce((sum, p) => sum + p.tone * p.share, 0) * DESIGN.CROP_WEIGHT * (wide ? 0.4 : 1);
   const word = s.word ? DESIGN.WORDS[s.word] : null;
   const witness = DESIGN.WITNESSES.find(w => w.id === s.witness) || null;
+  const lead = DESIGN.FACTS.find(f => f.id === s.lead) || null;
   const tone = cropTone + (word ? word.tone : 0) + (witness ? witness.tone : 0);
   const mood = DESIGN.MOODS.find(m => tone <= m.max);
+  const band = mood.band;
 
-  const seen = parts.filter(p => p.seen >= DESIGN.SEEN).map(p => p.id);
-  const detail = DESIGN.DETAIL[wide ? "wide" : dominant.id];
+  // Kadrajda görülenler, kadrajda ne kadar yer kapladıklarına göre sıralı
+  const seen = parts.filter(p => p.seen >= DESIGN.SEEN).sort((a, b) => b.share - a.share).map(p => p.id);
+
   let headline = null;
   if (word) {
+    const detail = DESIGN.DETAIL[wide ? "wide" : dominant.id];
     const prefix = s.witness ? DESIGN.PREFIX[mood.id] || "" : "";
     headline = prefix ? prefix + word.subject.charAt(0).toLowerCase() + word.subject.slice(1) + " " + detail : word.subject + " " + detail;
   }
-  const capParts = seen.length ? seen.map(id => DESIGN.CAPTION[id]) : [DESIGN.CAPTION[dominant.id]];
-  const caption = sentence(capParts) + ", 23:39.";
-  const covered = new Set([...DESIGN.FACTS.filter(f => seen.includes(f.zone)).map(f => f.id), ...(witness ? witness.covers : [])]);
+  const lede = lead && word ? lead.lede.replace("{clause}", word.clause) : null;
+  const sceneLines = (seen.length ? seen : ["none"]).slice(0, DESIGN.MAX_SCENE_SENTENCES).map(id => DESIGN.SCENE[id][band]);
+  const caption = cap(listing((seen.length ? seen : [dominant.id]).map(id => DESIGN.CAPTION[id]))) + ", 23:39.";
+  const covered = new Set([...DESIGN.FACTS.filter(f => [].concat(f.zone).some(z => seen.includes(z))).map(f => f.id), ...(witness ? witness.covers : []), ...(lead ? [lead.id] : [])]);
   const leftOut = DESIGN.FACTS.filter(f => !covered.has(f.id)).map(f => f.text);
+
   return {
-    headline, mood: mood.id, week: mood.week, tone: Math.round(tone * 10) / 10,
-    deck: DESIGN.DECK[mood.id], body: [...DESIGN.BODY[mood.id], witness ? witness.close : ""],
-    caption, crop: { ...s.crop }, quote: witness ? witness.quote : null, who: witness ? witness.who : null,
-    leftOut, seen, wide, word: s.word, witness: s.witness,
+    headline, lede, sceneLines, caption, leftOut, seen, wide, mood: mood.id, band, week: mood.week,
+    deck: DESIGN.DECK[mood.id], closing: DESIGN.CLOSING[mood.id],
+    quote: witness ? witness.quote : null, who: witness ? witness.who : null, witnessAfter: witness ? witness.after[band === "alarm" ? "alarm" : "warm"] : null,
+    crop: { ...s.crop }, word: s.word, witness: s.witness, lead: s.lead, tone: Math.round(tone * 10) / 10,
   };
 }
-const sentence = list => {
-  const s = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0];
-  return s.charAt(0).toUpperCase() + s.slice(1);
-};
 
-// ---------- OUTPUT: masa, gazete, bir hafta sonrası, karşılaştırma ----------
-function headSize(text) {
-  const n = text ? text.length : 0;
-  return n < 36 ? 46 : n < 52 ? 40 : n < 68 ? 34 : 30;
-}
+// ---------- OUTPUT ----------
+const headSize = t => { const n = t ? t.length : 0; return n < 36 ? 46 : n < 52 ? 40 : n < 68 ? 34 : 30; };
 const lines = n => '<div class="gap line"></div>'.repeat(n);
+const k = (key, html, tag = "span") => `<${tag} data-k="${key}">${html}</${tag}>`; // değişince parlayan parçalar
 
 function paperHTML(ed, opts = {}) {
-  const { live = false, idPrefix = "p" } = opts;
-  const date = `<div class="dateline"><span>Port Lira · No. 4.812</span><span>${DESIGN.DATE}</span>${opts.printed ? '<span class="printed-mark">✓ Printed</span>' : "<span>Price 10 L</span>"}</div>`;
+  const { live = false, printed = false } = opts;
+  const date = `<div class="dateline"><span>Port Lira · No. 4.812</span><span>${DESIGN.DATE}</span>${printed ? '<span class="printed-mark">✓ Printed</span>' : "<span>Price 10 L</span>"}</div>`;
   const mast = `<div class="mast">The Harbour Herald</div>${date}`;
   if (!ed) {
     return `${mast}<div class="gap" style="height:44px;margin:18px 0 10px"></div><div class="gap" style="height:44px;width:70%;margin-bottom:18px"></div>
-      <div class="gap" style="aspect-ratio:16/9"></div>
-      <p class="blank-note">Tomorrow's front page<br>has not been written yet.</p>
-      <div class="cols"><div>${lines(8)}</div><div>${lines(8)}</div></div>`;
+      <div class="gap blank-photo"><p class="blank-note">Tomorrow's front page<br>has not been written yet.</p></div>
+      <div class="cols" style="margin-top:16px"><div>${lines(8)}</div><div>${lines(8)}</div></div>`;
   }
   const photo = live && !state.framed
     ? `<div class="gap" style="aspect-ratio:16/9"></div>`
-    : `<div class="photo">${drawScene(idPrefix + Math.random().toString(36).slice(2, 7), `${ed.crop.x} ${ed.crop.y} ${ed.crop.w} ${ed.crop.h}`)}</div>`;
-  const head = ed.headline ? `<h2 class="head" style="--hs:${headSize(ed.headline)}">${ed.headline}</h2>` : `<div class="gap" style="height:44px;margin:18px 0 18px;width:85%"></div>`;
-  const full = Boolean(ed.quote);
-  return `${mast}${head}
-    ${full ? `<p class="deck">${ed.deck}</p>` : '<div class="gap" style="height:22px;width:70%;margin:0 0 14px"></div>'}
-    ${photo}
-    <p class="cap">${state.framed || !live ? ed.caption : "&nbsp;"}</p>
-    <div class="cols">
-      <div>${full ? ed.body.slice(0, 2).map(t => `<p>${t}</p>`).join("") : lines(7)}</div>
-      <div>${full ? `<blockquote class="pull">“${ed.quote}”<b>${ed.who}</b></blockquote><p>${ed.body[2]}</p>` : '<div class="gap" style="height:70px;margin:0 0 12px"></div>' + lines(3)}</div>
-    </div>
-    ${opts.printed ? `<p class="left-out"><b>Not in this story</b>${ed.leftOut.length ? ed.leftOut.join(" ") : "Every fact made it in."}</p>` : ""}`;
+    : `<div class="photo">${drawPhoto(`${ed.crop.x} ${ed.crop.y} ${ed.crop.w} ${ed.crop.h}`, ed.caption)}</div>`;
+  const head = ed.headline ? `<h2 class="head" style="--hs:${headSize(ed.headline)}">${k("head", ed.headline)}</h2>` : `<div class="gap" style="height:44px;margin:18px 0 18px;width:85%"></div>`;
+  const deck = ed.quote ? `<p class="deck">${k("deck", ed.deck)}</p>` : '<div class="gap" style="height:22px;width:70%;margin:0 0 14px"></div>';
+  const col1 = `${ed.lede ? `<p>${k("lede", ed.lede)}</p>` : lines(3)}<p>${ed.sceneLines.map((t, i) => k("scene" + i, t)).join(" ")}</p>`;
+  const col2 = ed.quote
+    ? `<blockquote class="pull">“${k("quote", ed.quote)}”<b>${k("who", ed.who)}</b></blockquote><p>${k("after", ed.witnessAfter)} ${k("closing", ed.closing)}</p>`
+    : '<div class="gap" style="height:70px;margin:0 0 12px"></div>' + lines(3);
+  return `${mast}${head}${deck}${photo}
+    <p class="cap">${state.framed || !live ? k("cap", ed.caption) : "&nbsp;"}</p>
+    <div class="cols"><div>${col1}</div><div>${col2}</div></div>
+    ${printed ? `<p class="left-out"><b>Not in this story</b>${ed.leftOut.length ? ed.leftOut.join(" ") : "Every fact made it in."}</p><p class="shaped">This story was shaped by your choices.</p>` : ""}`;
+}
+
+// Değişen yerleri parlat: önceki metinle karşılaştır
+let previous = {};
+function flashChanges(root) {
+  if (reduceMotion) return;
+  root.querySelectorAll("[data-k]").forEach(el => {
+    const key = el.dataset.k, text = el.textContent;
+    if (previous[key] !== undefined && previous[key] !== text) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    previous[key] = text;
+  });
 }
 
 function renderDesk() {
@@ -267,17 +335,20 @@ function renderDesk() {
   frame.classList.toggle("idle", !state.framed);
   document.querySelectorAll("[data-word]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.word === state.word)));
   document.querySelectorAll("[data-witness]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.witness === state.witness)));
+  document.querySelectorAll("[data-lead]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lead === state.lead)));
   if (state.framed) {
     const ed = buildEdition(state);
-    $("inFrame").innerHTML = ed.wide ? "In your frame: <b>the whole square</b>." : "In your frame: <b>" + (ed.seen.length ? ed.seen.join(" · ") : "the edge of things") + "</b>.";
+    $("inFrame").innerHTML = ed.wide ? "In your frame: <b>the whole square</b>." : "In your frame: <b>" + (ed.seen.length ? ed.seen.map(id => DESIGN.LABEL[id]).join(" · ") : "the edge of things") + "</b>.";
+    sound.mix(measure(state.crop), ed.wide);
   } else $("inFrame").textContent = "Nothing framed yet.";
 }
 
 function render() {
   renderDesk();
   if (state.printed) return;
-  const started = state.framed || state.word || state.witness;
+  const started = state.framed || state.word || state.witness || state.lead;
   paper.innerHTML = paperHTML(started ? buildEdition(state) : null, { live: true });
+  flashChanges(paper);
 }
 
 function printEdition() {
@@ -285,30 +356,64 @@ function printEdition() {
   state.printed = true;
   let last = null;
   try { last = JSON.parse(localStorage.getItem(DESIGN.STORAGE_KEY)); } catch (err) { last = null; }
-  try { localStorage.setItem(DESIGN.STORAGE_KEY, JSON.stringify(ed)); } catch (err) { /* storage may be blocked: the work still prints */ }
+  if (last && !last.sceneLines) last = null; // an edition saved by an older version
+  try { localStorage.setItem(DESIGN.STORAGE_KEY, JSON.stringify(ed)); } catch (err) { /* storage blocked: the work still prints */ }
+  sound.print();
 
   paper.innerHTML = paperHTML(ed, { printed: true });
   document.body.className = "printed";
   $("desk").hidden = true;
   $("after").hidden = false;
-  $("weekArt").innerHTML = drawScene("wk", undefined, ed.week);
-  $("weekHead").textContent = DESIGN.WEEK[ed.week];
 
+  // 1) Kadrajın dışı: fotoğraf geri çekilir, okurların hiç görmeyeceği kısım ortaya çıkar
+  const c = ed.crop;
+  $("revealArt").innerHTML = drawPhoto();
+  const outline = $("revealFrame");
+  Object.assign(outline.style, { left: c.x / SCENE_W * 100 + "%", top: c.y / SCENE_H * 100 + "%", width: c.w / SCENE_W * 100 + "%", height: c.h / SCENE_H * 100 + "%" });
+  const zoomIn = SCENE_W / c.w;
+  const stage = $("revealStage");
+  stage.style.transition = "none";
+  stage.style.transformOrigin = `${(c.x + c.w / 2) / SCENE_W * 100}% ${(c.y + c.h / 2) / SCENE_H * 100}%`;
+  stage.style.transform = reduceMotion ? "none" : `scale(${zoomIn})`;
+  $("reveal").classList.remove("open");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    stage.style.transition = `transform ${DESIGN.REVEAL_SECONDS}s cubic-bezier(.6,.05,.25,1)`;
+    stage.style.transform = "none";
+    setTimeout(() => $("reveal").classList.add("open"), reduceMotion ? 0 : DESIGN.REVEAL_SECONDS * 900);
+  }));
+
+  // 2) Bir hafta sonra: meydan ve insanlar
+  $("weekArt").innerHTML = `<img src="img/week-${ed.week}.jpg" alt="${DESIGN.WEEK_ALT[ed.week]}">`;
+  $("weekHead").textContent = DESIGN.WEEK[ed.week];
+  const order = [ed.witness, ...DESIGN.WITNESSES.map(w => w.id).filter(id => id !== ed.witness)];
+  $("fates").innerHTML = order.map((id, i) => `<li class="${i === 0 ? "yours" : ""}">${i === 0 ? "<b>The witness you quoted</b>" : ""}${DESIGN.FATES[id][ed.week]}</li>`).join("");
+
+  // 3) İki okur yan yana
   $("compare").hidden = false;
   $("compareSub").textContent = last
     ? "The last reader on this computer printed the page on the left. You printed the one on the right."
     : "You are the first reader on this computer. The next reader will see their page next to yours.";
   $("pair").innerHTML = `
-    <div><p class="tag">The last reader</p>${last ? `<article class="paper">${paperHTML(last, { printed: true, idPrefix: "l" })}</article>` : '<div class="empty-slot">No one has printed here before you.</div>'}</div>
-    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true, idPrefix: "y" })}</article></div>`;
+    <div><p class="tag">The last reader</p>${last ? `<article class="paper">${paperHTML(last, { printed: true })}</article>` : '<div class="empty-slot">No one has printed here before you.</div>'}</div>
+    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>`;
+  previous = {};
   $("after").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
 // ---------- start ----------
-$("sourceArt").innerHTML = drawScene("src");
+$("sourceArt").innerHTML = drawPhoto(undefined, "The harbour square at 23:39: fireworks over the sea on the left, a crowd and a band under string lights in the middle, smoke, police lights and a fallen barrier on the right.");
 $("factList").innerHTML = DESIGN.FACTS.map(f => `<li>${f.text}</li>`).join("");
 $("words").innerHTML = Object.keys(DESIGN.WORDS).map(w => `<button type="button" class="chip" data-word="${w}" aria-pressed="false">${w}</button>`).join("");
 $("witnesses").innerHTML = DESIGN.WITNESSES.map(w => `<button type="button" class="q" data-witness="${w.id}" aria-pressed="false">“${w.quote}”<b>${w.who}</b></button>`).join("");
-document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => choose("word", b.dataset.word)));
-document.querySelectorAll("[data-witness]").forEach(b => b.addEventListener("click", () => choose("witness", b.dataset.witness)));
+$("leads").innerHTML = DESIGN.FACTS.map(f => `<button type="button" class="chip" data-lead="${f.id}" aria-pressed="false">${f.label}</button>`).join("");
+document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("word", b.dataset.word); }));
+document.querySelectorAll("[data-witness]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("witness", b.dataset.witness); }));
+document.querySelectorAll("[data-lead]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("lead", b.dataset.lead); }));
+document.documentElement.style.setProperty("--photo", `url(${PHOTO_SRC})`); // blurred photo behind the newsroom
+$("soundBtn").addEventListener("click", () => {
+  const on = sound.toggle();
+  $("soundBtn").setAttribute("aria-pressed", String(on));
+  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
+  if (on) { sound.start(); renderDesk(); }
+});
 render();

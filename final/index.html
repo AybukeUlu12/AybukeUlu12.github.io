@@ -4,14 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tomorrow's Front Page</title>
-  <meta name="description" content="One night at the harbour, the same facts for everyone. You decide what the city reads tomorrow.">
+  <meta name="description" content="Last night, something happened at the harbour. The same facts for everyone. You decide what the city reads tomorrow.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%224%22 fill=%22%23f3ecdd%22/%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-weight=%22bold%22 fill=%22%2316130f%22%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="composing">
   <header class="top">
-    <h1>Tomorrow's Front Page</h1>
-    <p class="lede">One night at the harbour. The same facts for everyone. <em>You decide what the city reads tomorrow.</em></p>
+    <div>
+      <p class="kicker">The newsroom · 23:58 · the press runs at midnight</p>
+      <h1>Tomorrow's Front Page</h1>
+      <p class="lede">Last night, something happened at the harbour. The same facts for everyone. <em>You decide what the city reads tomorrow.</em></p>
+    </div>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true">♪ Sound on</button>
   </header>
 
   <main class="stage">
@@ -22,7 +26,7 @@
         <ul id="factList"></ul>
       </details>
 
-      <div class="step" id="step1">1 · Frame the photo <span>drag the box · arrow keys move it · + and − zoom</span></div>
+      <div class="step" id="step1">1 · What do readers see? <span>drag the frame · arrow keys move it · + and − zoom</span></div>
       <div class="source" id="source">
         <div id="sourceArt"></div>
         <div class="frame idle" id="frame" tabindex="0" role="group"
@@ -37,26 +41,43 @@
       <div class="step" id="step2">2 · What happened? <span>one word for the headline</span></div>
       <div class="chips" id="words" role="group" aria-label="Headline word"></div>
 
-      <div class="step" id="step3">3 · Who do you quote? <span>pick one witness</span></div>
+      <div class="step" id="step3">3 · Whose voice? <span>one witness to quote</span></div>
       <div class="quotes" id="witnesses" role="group" aria-label="Witness"></div>
+
+      <div class="step" id="step4">4 · How does the story open? <span>the fact your first sentence leads with</span></div>
+      <div class="chips" id="leads" role="group" aria-label="Opening fact"></div>
 
       <button type="button" class="print" id="print">Print tomorrow's paper →</button>
       <p class="print-note" id="printNote" aria-live="polite"></p>
     </section>
 
-    <!-- AFTER PRINT: one week later -->
-    <section class="after" id="after" aria-label="One week later" hidden>
-      <p class="kicker">One week later</p>
-      <div class="week-art" id="weekArt"></div>
-      <h2 class="week-head" id="weekHead"></h2>
-      <p class="final-line">Nobody will ever know what happened at 23:39. <em>Only what was printed.</em></p>
-      <div class="after-buttons">
-        <a class="print" href="#compare" id="toCompare">Compare with the last reader ↓</a>
-        <button type="button" class="ghost" id="newEdition">Start a new edition</button>
+    <!-- AFTER PRINT -->
+    <section class="after" id="after" aria-label="After the paper is printed" hidden>
+      <div class="reveal" id="reveal">
+        <p class="kicker">Outside your frame</p>
+        <div class="reveal-window">
+          <div class="reveal-stage" id="revealStage">
+            <div id="revealArt"></div>
+            <div class="reveal-frame" id="revealFrame"><span>your front page</span></div>
+          </div>
+        </div>
+        <p class="reveal-line">This is what your readers will never see.</p>
+      </div>
+
+      <div class="week">
+        <p class="kicker">One week later</p>
+        <div class="week-art" id="weekArt"></div>
+        <h2 class="week-head" id="weekHead"></h2>
+        <ul class="fates" id="fates"></ul>
+        <p class="final-line">Nobody will ever know what happened at 23:39. <em>Only what was printed.</em></p>
+        <div class="after-buttons">
+          <a class="print" href="#compare">Compare with the last reader ↓</a>
+          <button type="button" class="ghost" id="newEdition">Start a new edition</button>
+        </div>
       </div>
     </section>
 
-    <!-- THE NEWSPAPER: what the work becomes -->
+    <!-- THE NEWSPAPER -->
     <section class="paper-wrap" aria-label="Tomorrow's front page" aria-live="polite">
       <article class="paper" id="paper"></article>
     </section>
@@ -67,10 +88,11 @@
     <h2>Same night. Same facts. Two front pages.</h2>
     <p class="sub" id="compareSub"></p>
     <div class="pair" id="pair"></div>
+    <p class="question">Did the event change, or did the story change?</p>
   </section>
 
   <footer class="foot">
-    <p>Port Lira, the Harbour Herald and the night of 5 January are invented. Nothing you do here leaves this browser: the last printed page is kept only on this computer, so the next reader can compare.</p>
+    <p>Port Lira, the Harbour Herald, its people and the night of 5 January are invented. The photo was made with AI (Figma). Nothing you do here leaves this browser: the last printed page is kept only on this computer, so the next reader can compare.</p>
     <p>NMED 3203 · Final project · Aybüke Ulu · <a href="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/final">Code and process</a></p>
   </footer>
 
