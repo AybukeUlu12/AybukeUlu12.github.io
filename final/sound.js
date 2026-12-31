@@ -3,30 +3,32 @@
 // Kadrajda ne varsa o duyulur: liman ve dalgalar, kalabalığın sohbeti, sahnedeki bando,
 // havai fişekler, dumanın içindeki çığlıklar, uzaktan bir siren.
 // Ses hiçbir zaman tek bilgi kanalı değil: her şey yazıyla da görünüyor.
-// Tarayıcılar sesin bir tıklama/tuşla başlamasını ister; ses düğmesiyle açılır.
+//
+// Neden <audio> öğeleri? Safari, Web Audio'yu sıkı kurallarla kilitliyor. Sıradan <audio>
+// öğeleri ise bir tıklamanın içinde bir kez çalınınca açılıyor ve sonra serbestçe çalabiliyor.
+// Bu yüzden ilk tıklamada bütün sesler bir kez "uyandırılıyor".
 // Kaynaklar ve lisanslar: README.md → Credits.
 // =============================================================
 
 const SOUND = {
-  MASTER: 1.0,       // genel ses
-  FADE: 0.5,         // katmanlar arası geçiş süresi (saniye)
-  // Döngü katmanları: dosya ve en yüksek ses düzeyi
-  LOOPS: {
+  STEP: 0.08,        // her 50 ms'de ses düzeyinin hedefe yaklaşma oranı (yumuşak geçiş)
+  LOOPS: {           // sürekli çalan katmanlar: dosya ve en yüksek ses düzeyi (0–1)
     harbour: { file: "sound/harbour.mp3", max: 0.55 },  // liman, halatlar, dalgalar
-    crowd:   { file: "sound/crowd.mp3",   max: 0.75 },  // kalabalığın sohbeti
-    band:    { file: "sound/band.mp3",    max: 0.6 },   // sahnedeki bando (El Capitan, kamu malı)
-    siren:   { file: "sound/siren.mp3",   max: 0.35 },  // uzaktan iki tonlu siren
+    crowd:   { file: "sound/crowd.mp3",   max: 0.8 },   // kalabalığın sohbeti
+    band:    { file: "sound/band.mp3",    max: 0.65 },  // sahnedeki bando (El Capitan, kamu malı)
+    siren:   { file: "sound/siren.mp3",   max: 0.4 },   // uzaktan iki tonlu siren
   },
   BOOMS: ["sound/boom0.mp3", "sound/boom1.mp3", "sound/boom2.mp3"], // havai fişek patlamaları
-  SCREAMS: "sound/screams.mp3",                                    // sevinç mi korku mu belli olmayan çığlıklar
+  SCREAMS: ["sound/screams.mp3", "sound/screams.mp3"],             // sevinç mi korku mu belli olmayan çığlıklar
   // Sadece ses için kullanılan bölgeler (fotoğraf koordinatları, 1536×864)
   STAGE: { x: 600, y: 300, w: 360, h: 180 },  // ışıkların altındaki sahne
   WATER: { x: 0, y: 340, w: 600, h: 230 },    // liman suyu ve tekneler
 };
 
-let ctx = null, master = null, on = true, loading = null, notify = () => {}, unlocked = false, loaded = false;
-const buffers = {}, gains = {};
-let fireworksLevel = 0, screamLevel = 0, fwTimer = null, scTimer = null;
+let on = true, started = false, notify = () => {}, state = "waiting";
+const loops = {}, target = {}, now = {};
+let booms = [], screams = [], fireworksLevel = 0, screamLevel = 0, fwTimer = null, scTimer = null, fader = null;
+let volumeWorks = true; // iPhone'da ses düzeyi değiştirilemez: o zaman tek katman çalar
 
 // Bir kutunun kadrajla örtüşme oranı (kutunun ne kadarı kadrajda)
 function seen(box, crop) {
@@ -36,46 +38,57 @@ function seen(box, crop) {
   return (w * h) / (box.w * box.h);
 }
 
-async function load(url) {
-  const res = await fetch(url);
-  return ctx.decodeAudioData(await res.arrayBuffer());
+function audio(file, loop) {
+  const a = new Audio(file);
+  a.loop = loop; a.preload = "auto"; a.volume = 0;
+  return a;
 }
 
-function build() {
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  master = ctx.createGain(); master.gain.value = on ? SOUND.MASTER : 0; master.connect(ctx.destination);
-  const jobs = Object.entries(SOUND.LOOPS).map(async ([id, l]) => {
-    buffers[id] = await load(l.file);
-    const g = ctx.createGain(); g.gain.value = 0; g.connect(master); gains[id] = g;
-    const src = ctx.createBufferSource(); src.buffer = buffers[id]; src.loop = true;
-    src.connect(g); src.start(0, Math.random() * buffers[id].duration); // her açılışta farklı yerden başlar
+function setStatus(st) { state = st; notify(st); }
+
+// İlk tıklamada: bütün sesleri tıklamanın içinde bir kez çal (Safari'nin kilidini açar)
+function wakeAll() {
+  const tries = [];
+  Object.entries(SOUND.LOOPS).forEach(([id, l]) => {
+    if (!loops[id]) { loops[id] = audio(l.file, true); target[id] = 0; now[id] = 0; }
+    const a = loops[id];
+    if (a.paused) tries.push(a.play().then(() => { if (!a.currentTime) a.currentTime = Math.random() * 20; }));
   });
-  jobs.push(Promise.all(SOUND.BOOMS.map(load)).then(b => { buffers.booms = b; }));
-  jobs.push(load(SOUND.SCREAMS).then(b => { buffers.screams = b; }));
-  loading = Promise.all(jobs)
-    .then(() => { loaded = true; if (lastMix) apply(); else idle(); report(); })
-    .catch(() => { notify("error"); /* ses yüklenemezse iş sessiz devam eder */ });
-  notify("loading");
-  scheduleFireworks(); scheduleScreams();
+  // Tek seferlik sesler: sessizce çal ve hemen durdur; artık zamanlayıcıyla da çalabilirler
+  if (!booms.length) booms = SOUND.BOOMS.map(f => audio(f, false));
+  if (!screams.length) screams = SOUND.SCREAMS.map(f => audio(f, false));
+  [...booms, ...screams].forEach(a => {
+    if (a.dataset.awake) return;
+    tries.push(a.play().then(() => { a.pause(); a.currentTime = 0; a.dataset.awake = "1"; }));
+  });
+  // iPhone kontrolü: ses düzeyi gerçekten değişiyor mu?
+  const probe = loops.harbour; probe.volume = 0.5; volumeWorks = Math.abs(probe.volume - 0.5) < 0.01; probe.volume = now.harbour;
+  setStatus("loading");
+  Promise.all(tries)
+    .then(() => { started = true; setStatus("ready"); if (!lastMix) idle(); else apply(); })
+    .catch(() => setStatus("blocked")); // tarayıcı izin vermedi: düğme "Click here for sound" der
 }
 
-function play(buffer, volume, rate = 1) {
-  if (!ctx || !on || !buffer) return;
-  const src = ctx.createBufferSource(); src.buffer = buffer; src.playbackRate.value = rate;
-  const g = ctx.createGain(); g.gain.value = volume; src.connect(g).connect(master); src.start();
-}
-
-// Patlamanın ardından gelen çıtırtı: çok kısa, seyrek tıkırtılar (uğultu değil)
-function crackle(volume) {
-  const t0 = ctx.currentTime + 0.25, n = 26 + Math.floor(Math.random() * 20);
-  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.012), ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  for (let i = 0; i < n; i += 1) {
-    const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.6 + Math.random() * 1.2;
-    const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 2500;
-    const g = ctx.createGain(); g.gain.value = volume * (0.2 + Math.random() * 0.5);
-    src.connect(f).connect(g).connect(master); src.start(t0 + Math.random() * 1.4);
+// Ses düzeylerini yumuşakça hedefe yaklaştır
+function fade() {
+  Object.keys(loops).forEach(id => {
+    const goal = on ? target[id] : 0;
+    now[id] += (goal - now[id]) * (goal > now[id] ? SOUND.STEP * 1.5 : SOUND.STEP);
+    if (Math.abs(goal - now[id]) < 0.003) now[id] = goal;
+    const a = loops[id];
+    if (volumeWorks) a.volume = Math.max(0, Math.min(1, now[id]));
+  });
+  if (!volumeWorks) { // iPhone: sadece en yüksek katmanı çal
+    const best = Object.keys(loops).reduce((b, id) => (now[id] > (now[b] || 0) ? id : b), "harbour");
+    Object.entries(loops).forEach(([id, a]) => { if (id === best && on && now[id] > 0.05) { if (a.paused) a.play().catch(() => {}); } else if (!a.paused) a.pause(); });
   }
+}
+
+function playOne(pool, volume) {
+  if (!on || !started) return;
+  const a = pool.find(x => x.paused || x.ended) || pool[0];
+  a.currentTime = 0; a.volume = Math.max(0, Math.min(1, volume));
+  a.play().catch(() => {});
 }
 
 // Havai fişek: kadrajda ne kadar havai fişek varsa o kadar sık ve yakın. Hiç yoksa ara sıra uzaktan.
@@ -83,45 +96,25 @@ function scheduleFireworks() {
   clearTimeout(fwTimer);
   const lvl = fireworksLevel;
   const wait = lvl > 0.05 ? 2600 / (0.5 + lvl * 2.5) + Math.random() * 1200 : 6000 + Math.random() * 5000;
-  fwTimer = setTimeout(() => {
-    if (buffers.booms) {
-      const near = Math.max(0.08, lvl);
-      play(buffers.booms[Math.floor(Math.random() * buffers.booms.length)], 0.9 * near, 0.85 + Math.random() * 0.3);
-      if (near > 0.2) crackle(0.35 * near);
-    }
-    scheduleFireworks();
-  }, wait);
+  fwTimer = setTimeout(() => { playOne(booms, 0.9 * Math.max(0.12, lvl)); scheduleFireworks(); }, wait);
 }
 
-// Çığlıklar: duman ve kaçışanlar kadrajdaysa. Kalabalığın içinde mi, dumanın içinde mi belli değil.
+// Çığlıklar: duman ve kaçışanlar kadrajdaysa
 function scheduleScreams() {
   clearTimeout(scTimer);
   scTimer = setTimeout(() => {
-    if (screamLevel > 0.1) play(buffers.screams, 0.55 * screamLevel, 0.9 + Math.random() * 0.2);
+    if (screamLevel > 0.1) playOne(screams, 0.7 * screamLevel);
     scheduleScreams();
   }, 3500 + Math.random() * 4500);
-}
-
-function set(id, value) {
-  const g = id === "master" ? master : gains[id];
-  if (!ctx || !g) return;
-  g.gain.cancelScheduledValues(ctx.currentTime);
-  g.gain.setTargetAtTime(value, ctx.currentTime, SOUND.FADE / 3);
-}
-
-// Durumu düğmeye bildirir: tarayıcı sesi kilitlediyse "blocked"
-function report() {
-  if (!ctx) return;
-  notify(ctx.state !== "running" ? "blocked" : loaded ? "ready" : "loading");
 }
 
 let lastMix = null;
 // Kadraj yokken: meydan uzaktan duyulur (liman, kalabalık ve bando hafifçe)
 function idle() {
-  set("harbour", SOUND.LOOPS.harbour.max * 0.6);
-  set("crowd", SOUND.LOOPS.crowd.max * 0.5);
-  set("band", SOUND.LOOPS.band.max * 0.3);
-  set("siren", 0);
+  target.harbour = SOUND.LOOPS.harbour.max * 0.6;
+  target.crowd = SOUND.LOOPS.crowd.max * 0.5;
+  target.band = SOUND.LOOPS.band.max * 0.3;
+  target.siren = 0;
 }
 function apply() {
   if (!lastMix) return;
@@ -129,60 +122,39 @@ function apply() {
   const s = id => (parts.find(p => p.id === id) || { share: 0 }).share * (wide ? 0.7 : 1);
   fireworksLevel = Math.min(1, s("fireworks") * 2.2);
   screamLevel = Math.min(1, s("smoke") * 1.5 + s("running") * 2);
-  set("harbour", SOUND.LOOPS.harbour.max * (0.35 + 0.65 * Math.min(1, seen(SOUND.WATER, crop) * 1.5)));
-  set("crowd", SOUND.LOOPS.crowd.max * Math.min(1, 0.15 + s("crowd") * 1.6));
-  set("band", SOUND.LOOPS.band.max * Math.min(1, 0.06 + seen(SOUND.STAGE, crop) * 1.3));
-  set("siren", SOUND.LOOPS.siren.max * Math.min(1, s("police") * 4 + s("smoke") * 0.6));
+  target.harbour = SOUND.LOOPS.harbour.max * (0.35 + 0.65 * Math.min(1, seen(SOUND.WATER, crop) * 1.5));
+  target.crowd = SOUND.LOOPS.crowd.max * Math.min(1, 0.15 + s("crowd") * 1.6);
+  target.band = SOUND.LOOPS.band.max * Math.min(1, 0.06 + seen(SOUND.STAGE, crop) * 1.3);
+  target.siren = SOUND.LOOPS.siren.max * Math.min(1, s("police") * 4 + s("smoke") * 0.6);
 }
 
 export const sound = {
-  // Her kullanıcı hareketinde çağrılır: sesi hazırlar ve tarayıcının kilidini açar.
-  // Safari sesi ancak bir tıklama/tuş içinde başlatır; bu yüzden her tıklamada yeniden denenir.
+  // Her kullanıcı hareketinde çağrılır (tıklama, dokunma, tuş). Sesler bir kez uyandırılır.
   start() {
-    if (!ctx) build();
-    if (ctx.state !== "running") ctx.resume().then(report, report);
-    if (!unlocked) { // Safari için: kullanıcı hareketi içinde çok kısa sessiz bir ses çal
-      const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
-      src.buffer = b; src.connect(ctx.destination); src.start(0); unlocked = true;
-    }
-    report();
+    if (!on) return;
+    if (!fader) { fader = setInterval(fade, 50); scheduleFireworks(); scheduleScreams(); }
+    if (!started && state !== "loading") wakeAll();
   },
-  // Anında duyulan bir deneme sesi (ses açıldığında): bir havai fişek
-  test() {
-    const go = () => buffers.booms && play(buffers.booms[0], 0.6);
-    if (loading) loading.then(go); else go();
-  },
+  // Anında duyulan bir deneme sesi: bir havai fişek
+  test() { setTimeout(() => playOne(booms, 0.7), started ? 0 : 400); },
   // Kadrajdaki unsurlara göre karışımı ayarlar. parts: {id, share} listesi, crop: kadraj.
-  mix(parts, wide, crop) {
-    lastMix = { parts, wide, crop };
-    if (!ctx) return;
-    if (loading) loading.then(apply); else apply();
-  },
+  mix(parts, wide, crop) { lastMix = { parts, wide, crop }; apply(); },
   // Gazete basılırken meydan susar, sadece liman kalır
   print() {
-    if (!ctx) return;
-    ["crowd", "band", "siren"].forEach(id => set(id, 0));
-    set("harbour", SOUND.LOOPS.harbour.max * 0.3);
+    target.crowd = 0; target.band = 0; target.siren = 0;
+    target.harbour = SOUND.LOOPS.harbour.max * 0.3;
     fireworksLevel = 0; screamLevel = 0; lastMix = null;
   },
   toggle() {
     on = !on;
-    if (!ctx && on) build();
-    if (ctx && ctx.state === "suspended") ctx.resume();
-    set("master", on ? SOUND.MASTER : 0);
-    if (on && !lastMix) idle();
+    if (on) { if (!lastMix) idle(); this.start(); }
+    else [...booms, ...screams].forEach(a => a.pause());
     return on;
   },
   get on() { return on; },
-  // Test için: çıkan sesin o anki gücü (0 = sessiz)
-  meter() {
-    if (!ctx) return 0;
-    if (!this._an) { this._an = ctx.createAnalyser(); master.connect(this._an); }
-    const d = new Float32Array(this._an.fftSize); this._an.getFloatTimeDomainData(d);
-    return Math.round(Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length) * 1000) / 1000;
-  },
-  // Ses durumunu bildirir: "loading", "ready" ya da "error" (düğmenin yazısı için)
+  // Test ve sunum için: katmanların o anki ses düzeyleri ve toplam çıkış (yaklaşık)
+  levels() { return Object.fromEntries(Object.keys(loops).map(k => [k, Math.round(now[k] * 100) / 100])); },
+  meter() { return Math.round(Object.entries(loops).reduce((t, [k, a]) => t + (a.paused ? 0 : now[k]), 0) * 100) / 100; },
+  // Ses durumunu bildirir: "loading", "ready", "blocked" (düğmenin yazısı için)
   onStatus(fn) { notify = fn; },
-  // Test ve sunum için: katmanların o anki ses düzeyleri
-  levels() { return Object.fromEntries(Object.entries(gains).map(([k, g]) => [k, Math.round(g.gain.value * 100) / 100])); },
 };

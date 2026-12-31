@@ -4,8 +4,8 @@
 //       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=9";
-import { sound } from "./sound.js?v=9";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=10";
+import { sound } from "./sound.js?v=10";
 window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
