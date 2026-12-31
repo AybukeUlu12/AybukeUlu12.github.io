@@ -1,107 +1,394 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-stage="0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tomorrow's Front Page</title>
-  <meta name="description" content="Last night, something happened at the harbour. The same facts for everyone. You decide what the city reads tomorrow.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%224%22 fill=%22%23f3ecdd%22/%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-weight=%22bold%22 fill=%22%2316130f%22%3EH%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <title>Aybüke Ulu — My Digital Space</title>
+  <meta name="description" content="Aybüke Ulu's personal studio by the sea. The day moves from morning to sunset as you explore.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script src="assets/site.js" defer></script>
+  <script type="module" src="assets/room.js"></script>
 </head>
-<body class="composing">
-  <header class="top">
-    <div>
-      <p class="kicker">The newsroom · 23:58 · the press runs at midnight</p>
-      <h1>Tomorrow's Front Page</h1>
-      <p class="lede">Last night, something happened at the harbour. The same facts for everyone. <em>You decide what the city reads tomorrow.</em></p>
-    </div>
-    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="false">♪ Sound off</button>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Aybüke Ulu — home"><span class="brand-name">Aybüke Ulu</span></a>
+    <nav aria-label="Main">
+      <ul class="menu">
+        <li><a href="#home" data-nav="home">Home</a></li>
+        <li><a href="#about" data-nav="about">About</a></li>
+        <li><a href="#projects" data-nav="projects">Projects</a></li>
+        <li><a href="#gallery" data-nav="gallery">Gallery</a></li>
+        <li><a href="#contact" data-nav="contact">Contact</a></li>
+      </ul>
+    </nav>
+    <p class="day" role="status" aria-live="polite"><span class="day-dot" aria-hidden="true"></span><span data-day-status>Morning · 0/4</span></p>
   </header>
 
-  <main class="stage">
-    <!-- THE DESK: what the reader does -->
-    <section class="desk" id="desk" aria-label="Your desk">
-      <details class="facts">
-        <summary>The facts <span>— the same for every reader</span></summary>
-        <ul id="factList"></ul>
-      </details>
-
-      <div class="step" id="step1">1 · What do readers see? <span>drag the frame · arrow keys move it · + and − zoom</span></div>
-      <div class="source" id="source">
-        <div id="sourceArt"></div>
-        <div class="frame idle" id="frame" tabindex="0" role="group"
-             aria-label="Photo frame. Drag it, or use the arrow keys to move it and plus and minus to zoom."></div>
+  <main>
+    <!-- HERO: the 3D studio -->
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <canvas id="room" aria-hidden="true"></canvas>
+      <div class="spots">
+        <a class="spot" href="#gallery" data-spot="gallery" style="left:16%;top:30%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><b class="tip-short">Gallery</b><strong>See through my eyes</strong><em>Photo wall · Click to explore</em></span>
+        </a>
+        <a class="spot" href="#projects" data-spot="projects" style="left:30%;top:56%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><b class="tip-short">Projects</b><strong>Explore my projects</strong><em>Computer · Click to explore</em></span>
+        </a>
+        <a class="spot" href="#about" data-spot="about" style="left:58%;top:62%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><b class="tip-short">About</b><strong>Get to know me</strong><em>Book and coffee · Click to explore</em></span>
+        </a>
+        <a class="spot" href="#contact" data-spot="contact" style="left:82%;top:54%">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="tip"><b class="tip-short">Contact</b><strong>Come sit, let’s talk</strong><em>Armchair · Click to explore</em></span>
+        </a>
       </div>
-      <div class="frame-tools">
-        <button type="button" class="round" id="zoomOut" aria-label="Zoom out: a wider frame">−</button>
-        <button type="button" class="round" id="zoomIn" aria-label="Zoom in: a tighter frame">+</button>
-        <p class="in-frame" id="inFrame" aria-live="polite">Nothing framed yet.</p>
+      <div class="hero-card">
+        <p class="eyebrow">My Digital Space</p>
+        <h1 id="hero-title">Stay a while. <em>The day in my studio moves with you.</em></h1>
+        <p class="hero-sub">Walk in, look around and choose an object. Every corner you explore carries the light from morning towards sunset.</p>
       </div>
-
-      <div class="step" id="step2">2 · What happened? <span>slide to choose the word for the headline</span></div>
-      <div class="scale" id="wordScale">
-        <input type="range" id="wordRange" min="0" max="4" step="1" value="2"
-               aria-label="What happened: from a celebration to a riot" aria-valuetext="not chosen yet">
-        <div class="scale-ends" aria-hidden="true"><span>a celebration</span><span>a riot</span></div>
-        <p class="scale-now" id="wordNow" aria-hidden="true">Not chosen yet: move the slider.</p>
-      </div>
-
-      <div class="step" id="step3">3 · Whose voice? <span>one witness to quote</span></div>
-      <div class="quotes" id="witnesses" role="group" aria-label="Witness"></div>
-
-      <div class="step" id="step4">4 · How does the story open? <span>the fact your first sentence leads with</span></div>
-      <div class="chips" id="leads" role="group" aria-label="Opening fact"></div>
-
-      <button type="button" class="print" id="print">Print tomorrow's paper →</button>
-      <p class="print-note" id="printNote" aria-live="polite"></p>
+      <a class="scroll-cue" href="#about">Scroll <span aria-hidden="true">↓</span></a>
     </section>
 
-    <!-- AFTER PRINT -->
-    <section class="after" id="after" aria-label="After the paper is printed" hidden>
-      <div class="reveal" id="reveal">
-        <p class="kicker">Outside your frame</p>
-        <div class="reveal-window">
-          <div class="reveal-stage" id="revealStage">
-            <div id="revealArt"></div>
-            <div class="reveal-frame" id="revealFrame"><span>your front page</span></div>
+    <!-- moving line of interests -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Design</span><i>✳</i><span><em>Visual storytelling</em></span><i>✳</i><span>New Media</span><i>✳</i><span><em>Digital experiences</em></span><i>✳</i>
+        <span>Design</span><i>✳</i><span><em>Visual storytelling</em></span><i>✳</i><span>New Media</span><i>✳</i><span><em>Digital experiences</em></span><i>✳</i>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about" class="section theme-pink" aria-labelledby="about-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span>01</span> Book and coffee</p>
+            <h2 id="about-title" tabindex="-1">About</h2>
+          </div>
+          <p class="section-lead">New Media student. <em>Visual storytelling, design and digital experiences.</em></p>
+        </div>
+        <p class="statement" data-words>I enjoy discovering new ideas, exploring different perspectives and finding inspiration in the small details of everyday life.</p>
+        <div class="about-board">
+          <span class="shape shape-sun" aria-hidden="true"></span>
+          <span class="shape shape-arch" aria-hidden="true"></span>
+          <span class="shape shape-dot" aria-hidden="true"></span>
+          <article class="tag-card card-a" data-reveal data-tilt data-tilt-base="-2.5" data-tilt-strength="24">
+            <p class="tag-label"><i aria-hidden="true"></i>Who</p>
+            <p>I’m a New Media student interested in visual storytelling and digital experiences. I’m curious about how visuals, design and technology can come together to communicate ideas and create meaningful experiences.</p>
+          </article>
+          <article class="tag-card card-b" data-reveal data-tilt data-tilt-base="2" data-tilt-strength="24">
+            <p class="tag-label"><i aria-hidden="true"></i>How I work</p>
+            <p>When creating something, I like experimenting with different approaches, learning new tools and turning ideas into visual outcomes. I see each project as an opportunity to explore, try something new and develop my own creative style.</p>
+          </article>
+          <article class="tag-card card-c" data-reveal data-tilt data-tilt-base="-1.5" data-tilt-strength="24">
+            <p class="tag-label"><i aria-hidden="true"></i>This space</p>
+            <p>This is my little space where I bring together the things that inspire me, the work I create and the ideas I’m still exploring.</p>
+          </article>
+          <ul class="pills" aria-label="Areas of interest" data-reveal>
+            <li>Design</li>
+            <li>Visual storytelling</li>
+            <li>Digital experiences</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section theme-blue" aria-labelledby="projects-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span>02</span> Computer</p>
+            <h2 id="projects-title" tabindex="-1">Projects</h2>
+          </div>
+          <p class="section-lead">Two shelves of work: my five in-class assignments, and selected work: Assignment 1, other courses, event reels and my internship at Ziplab. <em>Drag sideways to browse.</em></p>
+        </div>
+      </div>
+
+      <div class="rail" data-rail id="in-class-assignments">
+        <div class="wrap rail-head">
+          <div class="rail-name"><h3 class="rail-title rail-lilac">NMED 3203 · In Class Assignments</h3><p class="rail-note"><em>the five premise assignments</em></p></div>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 05</span>
+            <button type="button" data-rail-prev aria-label="Previous assignment">←</button>
+            <button type="button" data-rail-next aria-label="Next assignment">→</button>
           </div>
         </div>
-        <p class="reveal-line">This is what your readers will never see.</p>
+        <ul class="rail-track" tabindex="0" aria-label="NMED 3203 in-class assignments. Drag sideways or use the arrow keys.">
+          <li class="slide">
+            <a href="in-class-agency/" data-code="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/in-class-agency">
+              <div class="shot"><img src="assets/projects/vowel-bells.jpg" alt="Vowel Bells: the letters of AYBÜKE as bell circles and drum squares on a poster" loading="lazy"></div>
+              <div class="slide-text"><span class="no">01</span><h4>Agency · Vowel Bells</h4><p><b>Premise: Agency.</b> A Key Orchestra remix: vowels ring bells and consonants hit drums, so a word becomes a rhythm.</p><span class="go">Explore</span></div>
+            </a>
+          </li>
+          <li class="slide">
+            <a href="in-class-reciprocity/" data-code="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/in-class-reciprocity">
+              <div class="shot"><img src="assets/projects/nail-studio-v2.jpg" alt="Nail Studio: a hand with painted nails and a nail artist who looks curious after a refused colour" loading="lazy"></div>
+              <div class="slide-text"><span class="no">02</span><h4>Reciprocity · Nail Studio</h4><p><b>Premise: Reciprocity.</b> A nail artist who remembers the colours you said no to, and changes direction.</p><span class="go">Explore</span></div>
+            </a>
+          </li>
+          <li class="slide">
+            <a href="in-class-feedback/" data-code="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/in-class-feedback">
+              <div class="shot"><img src="assets/projects/frequency-404.jpg" alt="Frequency 404: a radio receiver with a frequency display and a tuning dial" loading="lazy"></div>
+              <div class="slide-text"><span class="no">03</span><h4>Feedback · Frequency 404</h4><p><b>Premise: Feedback.</b> Tune a radio to a hidden station, with and without a strength meter.</p><span class="go">Explore</span></div>
+            </a>
+          </li>
+          <li class="slide">
+            <a href="in-class-temporality/" data-code="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/in-class-temporality">
+              <div class="shot"><img src="assets/projects/lag-mirror.jpg" alt="Lag Mirror: two particle figures, you now and your echo three seconds late" loading="lazy"></div>
+              <div class="slide-text"><span class="no">04</span><h4>Temporality · Lag Mirror</h4><p><b>Premise: Temporality.</b> A mirror that replays your movements three seconds late.</p><span class="go">Explore</span></div>
+            </a>
+          </li>
+          <li class="slide">
+            <a href="in-class-asset-based/" data-code="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/in-class-asset-based">
+              <div class="shot"><img src="assets/projects/island-portraits.jpg" alt="Island Portraits: a photographer and five islanders on a beach with a lighthouse and a striped backdrop" loading="lazy"></div>
+              <div class="slide-text"><span class="no">05</span><h4>Asset Based · Island Portraits</h4><p><b>Premise: Reciprocity, with the island’s assets.</b> Islanders must notice your camera before a portrait works.</p><span class="go">Explore</span></div>
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <div class="week">
-        <p class="kicker">One week later</p>
-        <div class="week-art" id="weekArt"></div>
-        <h2 class="week-head" id="weekHead"></h2>
-        <ul class="fates" id="fates"></ul>
-        <p class="final-line">Nobody will ever know what happened at 23:39. <em>Only what was printed.</em></p>
-        <div class="after-buttons">
-          <a class="print" href="#compare">See what the other paper printed ↓</a>
-          <button type="button" class="ghost" id="newEdition">Start a new edition</button>
+      <div class="rail" data-rail>
+        <div class="wrap rail-head">
+          <div class="rail-name"><h3 class="rail-title rail-pink">Selected work</h3><p class="rail-note"><em>Assignment 1, other courses, event reels and my internship at Ziplab</em></p></div>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 16</span>
+            <button type="button" data-rail-prev aria-label="Previous work">←</button>
+            <button type="button" data-rail-next aria-label="Next work">→</button>
+          </div>
         </div>
+        <ul class="rail-track" tabindex="0" aria-label="Selected work. Drag sideways or use the arrow keys.">
+          <li class="slide work">
+            <a href="https://www.instagram.com/reel/DhNXsm1u78t/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/yeni-medya-day-2.jpg" alt="A panel on stage under a screen that reads Freelancer" loading="lazy"></div>
+              <span class="tag" style="background:#bfe9d6;color:#14513a">Reel · Yeni Medya Buluşmaları</span>
+              <div class="slide-text"><span class="no">01</span><h4>Yeni Medya Buluşmaları 2026 · Day 2</h4><p>The Day 2 reel of the event. I shot and edited it as part of the event team.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/reel/DhIgS5KhqG_/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/yeni-medya-day-1.jpg" alt="A speaker filmed at the event, seen on a camera screen in front of her" loading="lazy"></div>
+              <span class="tag" style="background:#bfe9d6;color:#14513a">Reel · Yeni Medya Buluşmaları</span>
+              <div class="slide-text"><span class="no">02</span><h4>Yeni Medya Buluşmaları 2026 · Day 1</h4><p>The Day 1 reel of the event. I shot and edited it as part of the event team.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="frozenlake/" data-code="https://github.com/AybukeUlu12/frozenlake">
+              <div class="shot"><img src="assets/projects/frozen-lake.jpg" alt="Frozen Lake: a penguin on a grid of ice tiles with fish to collect" loading="lazy"></div>
+              <span class="tag tag-web">NMED 3203 · Assignment 1</span>
+              <div class="slide-text"><span class="no">03</span><h4>Frozen Lake</h4><p>A lake where every ice tile breaks after you step on it. Temporality × Possibility.</p><span class="go go-icon" aria-hidden="true">↗</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DaNjF1VMfEZ/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/ziplab-squeeze-the-idea.jpg" alt="A citrus press squeezing a lemon under a bold headline" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">04</span><h4>Squeeze the Idea</h4><p>“Fikrin suyunu çıkar.” A poster for Ziplab’s own page.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://aybukeulu12.github.io/miray-ramazan-davetiye/" data-code="https://github.com/AybukeUlu12/miray-ramazan-davetiye">
+              <div class="shot"><img src="assets/work/engagement-invitation.jpg" alt="A cream envelope sealed with a gold wax stamp" loading="lazy"></div>
+              <span class="tag tag-web">Web</span>
+              <div class="slide-text"><span class="no">05</span><h4>Engagement Invitation</h4><p>An interactive invitation with music, a live countdown and the evening’s programme.</p><span class="go go-icon" aria-hidden="true">↗</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/Da7os-bFXrn/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/motolastik-metzeler.jpg" alt="A motorcycle on a mountain road with a translator card" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">06</span><h4>Said vs. Meant</h4><p>Social post for Motolastik × Metzeler, built like a translator.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DbsT4PrAMzX/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/fonte-japan-korea.jpg" alt="A tour poster with a pagoda and a city skyline" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">07</span><h4>Japan &amp; South Korea</h4><p>Tour poster for Fonte Turizm.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.figma.com/proto/6Xlivsh8km3mJWLNUev4fu/APP?node-id=1-33&amp;p=f&amp;viewport=75%2C208%2C0.1&amp;t=XhEjBbb06QiqPVAw-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=1%3A33&amp;page-id=0%3A1" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/timeed.jpg" alt="The welcome screen of the Timeed app on a phone" loading="lazy"></div>
+              <span class="tag tag-ui">UI design</span>
+              <div class="slide-text"><span class="no">08</span><h4>Timeed</h4><p>An education-sharing app where people teach each other and pay with time credits instead of money.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens in Figma</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DZ0bWh3Dh45/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/kaaf-garden-fathers-day.jpg" alt="A candle-lit table with a place card that reads Baba" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">09</span><h4>Father’s Day</h4><p>A Father’s Day post for Kaaf Garden.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DZVJrlSM6i3/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/ziplab-zipshot-reel.jpg" alt="A dance studio during a shoot, from a reel" loading="lazy"></div>
+              <span class="tag tag-intern">Reel · Ziplab</span>
+              <div class="slide-text"><span class="no">10</span><h4>Zipshot #01</h4><p>Behind-the-scenes reel from a shoot day, for Ziplab’s page.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/Dc3PFdDjbmL/?img_index=1" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/arnica-presso.jpg" alt="A juicer on a kitchen counter with oranges" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">11</span><h4>A Fresh Start</h4><p>Product carousel for the Arnica Presso Plus juicer.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DdDhyxjlyyJ/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/iz-dans-izmir.jpg" alt="A poster for the liberation of İzmir with the clock tower" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">12</span><h4>Liberation of İzmir</h4><p>9 September commemorative post for İz Dans.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DakSOqHhrAD/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/fonte-santiago-reel.jpg" alt="A square in front of a cathedral, from a travel reel" loading="lazy"></div>
+              <span class="tag tag-intern">Reel · Ziplab</span>
+              <div class="slide-text"><span class="no">13</span><h4>Santiago</h4><p>A travel reel for Fonte Turizm.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DaK2n3BDA5G/?img_index=1" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/ziplab-report.jpg" alt="A dark cover slide with a large white headline" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">14</span><h4>Ziplab Report</h4><p>“Dijitalde ne oldu?” A carousel on what changed across platforms.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/Dcoqk9oggpc/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/motolastik-victory-day.jpg" alt="A Victory Day poster with a jumping motorcycle" loading="lazy"></div>
+              <span class="tag tag-intern">Internship · Ziplab</span>
+              <div class="slide-text"><span class="no">15</span><h4>Victory Day</h4><p>30 August commemorative post for Motolastik.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+          <li class="slide work">
+            <a href="https://www.instagram.com/p/DbGGt8rgSfo/" target="_blank" rel="noopener">
+              <div class="shot"><img src="assets/work/fonte-black-sea-reel.jpg" alt="An aeroplane window, from a travel reel" loading="lazy"></div>
+              <span class="tag tag-intern">Reel · Ziplab</span>
+              <div class="slide-text"><span class="no">16</span><h4>One Click to the Black Sea</h4><p>A travel reel for Fonte Turizm.</p><span class="go go-icon" aria-hidden="true">↗</span><span class="sr-only"> Opens on Instagram</span></div>
+            </a>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <!-- THE NEWSPAPER -->
-    <section class="paper-wrap" aria-label="Tomorrow's front page" aria-live="polite">
-      <article class="paper" id="paper"></article>
+    <!-- GALLERY -->
+    <section id="gallery" class="section theme-yellow" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span>03</span> Photo wall</p>
+            <h2 id="gallery-title" tabindex="-1">Gallery</h2>
+          </div>
+          <p class="section-lead">Moments from the events, studios and teams <em>I worked with.</em></p>
+        </div>
+      </div>
+      <div class="rail rail-gallery" data-rail>
+        <div class="wrap rail-head">
+          <h3 class="rail-title">On the team, on set <em>— drag sideways</em></h3>
+          <div class="rail-tools">
+            <span class="rail-count" data-rail-count>01 / 09</span>
+            <button type="button" data-rail-prev aria-label="Previous photograph">←</button>
+            <button type="button" data-rail-next aria-label="Next photograph">→</button>
+          </div>
+        </div>
+        <ul class="rail-track" tabindex="0" aria-label="Photographs. Drag sideways or use the arrow keys.">
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/ai-video-fest.jpg" alt="Aybüke in a green blazer with a team badge, in front of the colourful AI Video Fest banner with wings" loading="lazy"></div><figcaption><span>01</span> AI Video Fest · on the team</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/ziplab-team.jpg" alt="The Ziplab social media team in a lift, holding up their yellow badges" loading="lazy"></div><figcaption><span>02</span> Ziplab · social media team</figcaption></figure></li>
+          <li class="photo photo-slim"><figure><div class="pic"><img src="assets/gallery/between-shots.jpg" alt="Aybüke sitting in the auditorium with a gimbal in her hand" loading="lazy"></div><figcaption><span>03</span> Between shots</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/green-screen.jpg" alt="An empty green screen studio with lights hanging from the ceiling and standing on tripods" loading="lazy"></div><figcaption><span>04</span> The studio before a shoot</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/yeni-medya-stage.jpg" alt="Students holding certificates on stage under a large screen at Yeni Medya Buluşmaları" loading="lazy"></div><figcaption><span>05</span> Yeni Medya Buluşmaları · on stage</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/on-camera.jpg" alt="Aybüke talking to a camera on a tripod, seen from behind the camera" loading="lazy"></div><figcaption><span>06</span> On camera</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/comm-comm.jpg" alt="Aybüke's badge as social media coordinator of the Yaşar University Communication Club, held up in front of a panel on stage" loading="lazy"></div><figcaption><span>07</span> İletişim Topluluğu · social media coordinator</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/setting-up.jpg" alt="A camera, a ring light and a softbox set up in the Faculty of Communication exhibition hall" loading="lazy"></div><figcaption><span>08</span> Setting up · Faculty of Communication</figcaption></figure></li>
+          <li class="photo photo-tall"><figure><div class="pic"><img src="assets/gallery/on-duty.jpg" alt="Mirror selfie of Aybüke with a red Görevli staff badge on a blue lanyard" loading="lazy"></div><figcaption><span>09</span> On duty · görevli</figcaption></figure></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section theme-lilac" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span>04</span> Armchair</p>
+            <h2 id="contact-title" tabindex="-1">Contact</h2>
+          </div>
+          <p class="section-lead">Come sit by the window. <em>Let’s talk.</em></p>
+        </div>
+        <div class="contact-board">
+          <span class="orb orb-yellow" aria-hidden="true"></span>
+          <span class="orb orb-pink" aria-hidden="true"></span>
+          <span class="orb orb-blue" aria-hidden="true"></span>
+          <div class="postcard-wrap">
+            <a class="postcard" href="mailto:uluaybuke194@gmail.com" data-tilt>
+              <span class="postcard-left">
+                <span class="postcard-hello">Say hello<em>.</em></span>
+                <span class="postcard-note">Send me a postcard from wherever you are.</span>
+              </span>
+              <span class="postcard-right">
+                <span class="stamp" aria-hidden="true">AU</span>
+                <span class="postcard-to">To</span>
+                <span class="postcard-mail">uluaybuke194<wbr>@gmail.com</span>
+                <span class="postcard-rule" aria-hidden="true"></span>
+                <span class="postcard-rule" aria-hidden="true"></span>
+                <span class="postcard-send">Write an email ↗</span>
+              </span>
+            </a>
+          </div>
+          <ul class="stickers">
+            <li><a class="sticker sticker-pink" href="https://www.instagram.com/aybukkeulu/" rel="noopener"><span>Instagram</span><strong>@aybukkeulu</strong><i aria-hidden="true">↗</i></a></li>
+            <li><a class="sticker sticker-blue" href="https://www.linkedin.com/in/ayb%C3%BCke-ulu-432a97365/" rel="noopener"><span>LinkedIn</span><strong>Aybüke Ulu</strong><i aria-hidden="true">↗</i></a></li>
+            <li><a class="sticker sticker-yellow" href="https://github.com/AybukeUlu12" rel="noopener"><span>GitHub</span><strong>AybukeUlu12</strong><i aria-hidden="true">↗</i></a></li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- TWO READERS, ONE NIGHT -->
-  <section class="compare" id="compare" hidden>
-    <h2>Same night. Same photo. Another front page.</h2>
-    <p class="sub" id="compareSub"></p>
-    <div class="pair" id="pair"></div>
-    <p class="question">Did the event change, or did the story change?</p>
-  </section>
-
-  <footer class="foot">
-    <p>Port Lira, the Harbour Herald, its people and the night of 5 January are invented. The photo was made with AI (Figma). Nothing you do here leaves this browser: the last printed page is kept only on this computer, so the next reader can compare.</p>
-    <p>Sounds: harbour and waves by Wildfire Games (0 A.D., CC BY-SA 3.0); crowd by Ted John and screams by Karst van Galen Last (OpenRCT2 OpenSoundEffects, CC BY 4.0); “El Capitan” (J. P. Sousa, public domain) from OpenRCT2 OpenMusic; firework bursts from fireworks-js by Vitalij Ryndin (MIT); siren and crackle made in code.</p>
-    <p>NMED 3203 · Final project · Aybüke Ulu · <a href="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/final">Code and process</a></p>
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <p class="footer-name">Aybüke Ulu</p>
+      <p>© 2026 Aybüke Ulu. All rights reserved.</p>
+      <p class="credits">3D studio: <a href="https://threejs.org/" rel="noopener">Three.js</a> · Type: Antonio, Instrument Serif, Manrope · NMED 3203 Interactive Media Applications lab</p>
+      <p class="footer-links">
+        <button type="button" id="reset-day">Start the day again</button>
+        <a href="#home">Back to top ↑</a>
+      </p>
+    </div>
   </footer>
 
-  <script type="module" src="script.js"></script>
+  <dialog id="choice" class="choice" aria-labelledby="choice-title">
+    <form method="dialog"><button class="choice-close" aria-label="Close">×</button></form>
+    <p class="choice-kicker">Project</p>
+    <h3 id="choice-title">Project</h3>
+    <p id="choice-text"></p>
+    <div class="choice-actions">
+      <a id="choice-live" class="choice-btn choice-live" href="#">Open the project <span aria-hidden="true">↗</span></a>
+      <a id="choice-code" class="choice-btn choice-code" href="#" rel="noopener">See the code on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </dialog>
+
+  <div id="veil" class="veil" aria-hidden="true"></div>
 </body>
 </html>
