@@ -4,8 +4,8 @@
 //       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js";
-import { sound } from "./sound.js";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=5";
+import { sound } from "./sound.js?v=5";
 window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
@@ -147,7 +147,6 @@ const DESIGN = {
     kaya:  { festival: "Officer Kaya is now on the festival team.", paused: "Officer Kaya writes a report that no one reads.", closed: "Officer Kaya guards an empty square every night." },
     post:  { festival: "The post is deleted after two days.", paused: "The post is still being shared.", closed: "The post has now been shared 40,000 times." },
   },
-  STORAGE_KEY: "frontpage.lastEdition", // önceki okurun gazetesi (sadece bu tarayıcıda)
   DATE: "Wednesday, 6 January 2027",
   REVEAL_SECONDS: 2.6,                  // basınca fotoğrafın geri çekilme süresi
 };
@@ -332,17 +331,7 @@ function renderDesk() {
   const c = state.crop;
   Object.assign(frame.style, { left: c.x / SCENE_W * 100 + "%", top: c.y / SCENE_H * 100 + "%", width: c.w / SCENE_W * 100 + "%", height: c.h / SCENE_H * 100 + "%" });
   frame.classList.toggle("idle", !state.framed);
-  const range = $("wordRange");
-  if (state.word) {
-    range.value = String(WORD_IDS.indexOf(state.word));
-    range.setAttribute("aria-valuetext", DESIGN.WORDS[state.word].label);
-    $("wordNow").innerHTML = "It was <b>" + DESIGN.WORDS[state.word].label + "</b>.";
-  } else {
-    range.value = "2";
-    range.setAttribute("aria-valuetext", "not chosen yet");
-    $("wordNow").textContent = "Not chosen yet: move the slider.";
-  }
-  $("wordScale").classList.toggle("untouched", !state.word);
+  document.querySelectorAll("[data-word]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.word === state.word)));
   document.querySelectorAll("[data-witness]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.witness === state.witness)));
   document.querySelectorAll("[data-lead]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lead === state.lead)));
   if (state.framed) {
@@ -363,10 +352,6 @@ function render() {
 function printEdition() {
   const ed = buildEdition(state);
   state.printed = true;
-  let last = null;
-  try { last = JSON.parse(localStorage.getItem(DESIGN.STORAGE_KEY)); } catch (err) { last = null; }
-  if (last && !last.sceneLines) last = null; // an edition saved by an older version
-  try { localStorage.setItem(DESIGN.STORAGE_KEY, JSON.stringify(ed)); } catch (err) { /* storage blocked: the work still prints */ }
   sound.print();
 
   paper.innerHTML = paperHTML(ed, { printed: true });
@@ -400,13 +385,10 @@ function printEdition() {
   // 3) Rakip gazete: aynı fotoğraf, tam tersi seçimler. Her okur en az iki farklı anlam görür.
   const rival = buildEdition(rivalChoices(ed));
   $("compare").hidden = false;
-  $("compareSub").textContent = last
-    ? "The other paper printed the page on the left. You printed the one in the middle. The last reader on this computer printed the one on the right."
-    : "The other paper printed the page on the left, from the same photo. You printed the one on the right. The next reader will see their page next to yours.";
+  $("compareSub").textContent = "The other paper printed the page on the left, from the same photo and the same facts. You printed the one on the right.";
   $("pair").innerHTML = `
     <div><p class="tag">The other paper</p><article class="paper">${paperHTML(rival, { printed: true, mastName: DESIGN.RIVAL.name, issue: "Evening edition", shaped: "This story was shaped by another editor's choices." })}</article></div>
-    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>
-    ${last ? `<div><p class="tag">The last reader</p><article class="paper">${paperHTML(last, { printed: true, shaped: "This story was shaped by the last reader's choices." })}</article></div>` : ""}`;
+    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>`;
   previous = {};
   $("after").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
@@ -416,11 +398,9 @@ $("sourceArt").innerHTML = drawPhoto(undefined, "The harbour square at 23:39: fi
 $("factList").innerHTML = DESIGN.FACTS.map(f => `<li>${f.text}</li>`).join("");
 $("witnesses").innerHTML = DESIGN.WITNESSES.map(w => `<button type="button" class="q" data-witness="${w.id}" aria-pressed="false">“${w.quote}”<b>${w.who}</b></button>`).join("");
 $("leads").innerHTML = DESIGN.FACTS.map(f => `<button type="button" class="chip" data-lead="${f.id}" aria-pressed="false">${f.label}</button>`).join("");
-// Kelime çubuğu: dokunulana kadar seçilmemiş sayılır (sıfır katılım hâli)
-const pickWord = () => { sound.start(); choose("word", WORD_IDS[Number($("wordRange").value)]); };
-$("wordRange").addEventListener("input", pickWord);
-$("wordRange").addEventListener("pointerup", pickWord);   // ortadaki konuma tıklamak da bir seçim
-$("wordRange").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickWord(); } });
+// Kelime düğmeleri: soldan sağa sıcaktan alarma sıralı
+$("words").innerHTML = WORD_IDS.map(w => `<button type="button" class="chip" data-word="${w}" aria-pressed="false">${DESIGN.WORDS[w].label}</button>`).join("");
+document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("word", b.dataset.word); }));
 document.querySelectorAll("[data-witness]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("witness", b.dataset.witness); }));
 document.querySelectorAll("[data-lead]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("lead", b.dataset.lead); }));
 document.documentElement.style.setProperty("--photo", `url(${PHOTO_SRC})`); // blurred photo behind the newsroom

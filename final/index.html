@@ -6,7 +6,7 @@
   <title>Tomorrow's Front Page</title>
   <meta name="description" content="Last night, something happened at the harbour. The same facts for everyone. You decide what the city reads tomorrow.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%224%22 fill=%22%23f3ecdd%22/%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-weight=%22bold%22 fill=%22%2316130f%22%3EH%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="composing">
   <header class="top">
@@ -38,13 +38,8 @@
         <p class="in-frame" id="inFrame" aria-live="polite">Nothing framed yet.</p>
       </div>
 
-      <div class="step" id="step2">2 · What happened? <span>slide to choose the word for the headline</span></div>
-      <div class="scale" id="wordScale">
-        <input type="range" id="wordRange" min="0" max="4" step="1" value="2"
-               aria-label="What happened: from a celebration to a riot" aria-valuetext="not chosen yet">
-        <div class="scale-ends" aria-hidden="true"><span>a celebration</span><span>a riot</span></div>
-        <p class="scale-now" id="wordNow" aria-hidden="true">Not chosen yet: move the slider.</p>
-      </div>
+      <div class="step" id="step2">2 · What happened? <span>one word for the headline</span></div>
+      <div class="chips words" id="words" role="group" aria-label="What happened, from a celebration to a riot"></div>
 
       <div class="step" id="step3">3 · Whose voice? <span>one witness to quote</span></div>
       <div class="quotes" id="witnesses" role="group" aria-label="Witness"></div>
@@ -97,11 +92,11 @@
   </section>
 
   <footer class="foot">
-    <p>Port Lira, the Harbour Herald, its people and the night of 5 January are invented. The photo was made with AI (Figma). Nothing you do here leaves this browser: the last printed page is kept only on this computer, so the next reader can compare.</p>
+    <p>Port Lira, the Harbour Herald, its people and the night of 5 January are invented. The photo was made with AI (Figma). Nothing you do here is saved or sent anywhere: every visit starts with a blank page.</p>
     <p>Sounds: harbour and waves by Wildfire Games (0 A.D., CC BY-SA 3.0); crowd by Ted John and screams by Karst van Galen Last (OpenRCT2 OpenSoundEffects, CC BY 4.0); “El Capitan” (J. P. Sousa, public domain) from OpenRCT2 OpenMusic; firework bursts from fireworks-js by Vitalij Ryndin (MIT); siren and crackle made in code.</p>
     <p>NMED 3203 · Final project · Aybüke Ulu · <a href="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/final">Code and process</a></p>
   </footer>
 
-  <script type="module" src="script.js"></script>
+  <script type="module" src="script.js?v=5"></script>
 </body>
 </html>

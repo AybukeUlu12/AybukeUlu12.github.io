@@ -111,7 +111,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .compare { padding: 20px 48px 50px; border-top: 1px solid var(--line-dark); }
 .compare > h2 { font: 900 38px/1.05 "Play", Georgia, serif; text-align: center; margin: 20px 0 6px; }
 .compare .sub { text-align: center; color: var(--soft); margin: 0 0 26px; font-size: 15px; }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 410px)); justify-content: center; gap: 32px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 470px)); justify-content: center; gap: 40px; }
 .pair .tag { font: 800 11px "Ui"; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
 .pair .paper { min-height: 0; --hs: 30; padding: 20px 24px 24px; }
 .pair .mast { font-size: 34px; }
