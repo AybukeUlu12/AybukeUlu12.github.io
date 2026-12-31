@@ -4,8 +4,8 @@
 //       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=7";
-import { sound } from "./sound.js?v=7";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=9";
+import { sound } from "./sound.js?v=9";
 window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
@@ -135,9 +135,9 @@ const DESIGN = {
     closed: "The harbour square is now closed at night.",
   },
   WEEK_ALT: {
-    festival: "The harbour square one week later: lanterns, a band on a stage, families dancing, small fireworks over the sea.",
-    paused: "The harbour square one week later: quiet, a lone musician, a few people at café tables, no fireworks.",
-    closed: "The harbour square one week later: closed with a row of barriers and tape, a police car and one officer, chairs chained up.",
+    festival: "The harbour square one week later: paper lanterns, a band on the stage, families and children dancing, fireworks over the sea.",
+    paused: "The harbour square one week later: almost empty, one musician alone on the stage, a few people at café tables, no fireworks.",
+    closed: "The harbour square one week later: closed with a row of barriers and tape, a police car and one officer, the stage empty and café chairs stacked away.",
   },
   FATES: {
     selin: { festival: "Selin comes back every Friday with her friends.", paused: "Selin still talks about the fireworks. There have been none since.", closed: "Selin has not been back to the harbour at night." },
@@ -412,20 +412,17 @@ function soundLabel() {
   b.textContent = !sound.on ? "♪ Sound off"
     : soundState === "loading" ? "♪ Loading sound…"
     : soundState === "error" ? "♪ Sound unavailable"
+    : soundState === "blocked" ? "♪ Click here for sound"
     : soundState === "waiting" ? "♪ Sound on · touch the photo" : "♪ Sound on";
 }
 sound.onStatus(st => { soundState = st; soundLabel(); });
-function firstTouch(e) {
-  if (e.target.closest && e.target.closest("#soundBtn")) return; // düğmenin kendisi aşağıda ele alınıyor
-  document.removeEventListener("pointerdown", firstTouch); document.removeEventListener("keydown", firstTouch);
-  if (sound.on) { sound.start(); renderDesk(); }
-}
-document.addEventListener("pointerdown", firstTouch);
-document.addEventListener("keydown", firstTouch);
+// Her tıklama, dokunuş ve tuşta ses kilidini açmayı dener (Safari için gerekli)
+const wake = e => { if (e.target.closest && e.target.closest("#soundBtn")) return; if (sound.on) { sound.start(); renderDesk(); } };
+["pointerdown", "click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, wake, true));
 $("soundBtn").addEventListener("click", () => {
-  if (soundState === "waiting" && sound.on) sound.start(); // ilk tıklama sesi başlatır, kapatmaz
+  if (soundState === "waiting" || soundState === "blocked") { if (!sound.on) sound.toggle(); } // ilk tıklama sesi başlatır, kapatmaz
   else sound.toggle();
-  if (sound.on) { sound.start(); renderDesk(); }
+  if (sound.on) { sound.start(); sound.test(); renderDesk(); }
   soundLabel();
 });
 soundLabel();

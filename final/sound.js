@@ -24,7 +24,7 @@ const SOUND = {
   WATER: { x: 0, y: 340, w: 600, h: 230 },    // liman suyu ve tekneler
 };
 
-let ctx = null, master = null, on = true, loading = null, notify = () => {};
+let ctx = null, master = null, on = true, loading = null, notify = () => {}, unlocked = false, loaded = false;
 const buffers = {}, gains = {};
 let fireworksLevel = 0, screamLevel = 0, fwTimer = null, scTimer = null;
 
@@ -53,7 +53,7 @@ function build() {
   jobs.push(Promise.all(SOUND.BOOMS.map(load)).then(b => { buffers.booms = b; }));
   jobs.push(load(SOUND.SCREAMS).then(b => { buffers.screams = b; }));
   loading = Promise.all(jobs)
-    .then(() => { if (lastMix) apply(); else idle(); notify("ready"); })
+    .then(() => { loaded = true; if (lastMix) apply(); else idle(); report(); })
     .catch(() => { notify("error"); /* ses yüklenemezse iş sessiz devam eder */ });
   notify("loading");
   scheduleFireworks(); scheduleScreams();
@@ -109,6 +109,12 @@ function set(id, value) {
   g.gain.setTargetAtTime(value, ctx.currentTime, SOUND.FADE / 3);
 }
 
+// Durumu düğmeye bildirir: tarayıcı sesi kilitlediyse "blocked"
+function report() {
+  if (!ctx) return;
+  notify(ctx.state !== "running" ? "blocked" : loaded ? "ready" : "loading");
+}
+
 let lastMix = null;
 // Kadraj yokken: meydan uzaktan duyulur (liman, kalabalık ve bando hafifçe)
 function idle() {
@@ -130,10 +136,21 @@ function apply() {
 }
 
 export const sound = {
-  // İlk etkileşimde sesi hazırlar (tarayıcı kuralı)
+  // Her kullanıcı hareketinde çağrılır: sesi hazırlar ve tarayıcının kilidini açar.
+  // Safari sesi ancak bir tıklama/tuş içinde başlatır; bu yüzden her tıklamada yeniden denenir.
   start() {
     if (!ctx) build();
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state !== "running") ctx.resume().then(report, report);
+    if (!unlocked) { // Safari için: kullanıcı hareketi içinde çok kısa sessiz bir ses çal
+      const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
+      src.buffer = b; src.connect(ctx.destination); src.start(0); unlocked = true;
+    }
+    report();
+  },
+  // Anında duyulan bir deneme sesi (ses açıldığında): bir havai fişek
+  test() {
+    const go = () => buffers.booms && play(buffers.booms[0], 0.6);
+    if (loading) loading.then(go); else go();
   },
   // Kadrajdaki unsurlara göre karışımı ayarlar. parts: {id, share} listesi, crop: kadraj.
   mix(parts, wide, crop) {
