@@ -8,7 +8,7 @@
 // =============================================================
 
 const SOUND = {
-  MASTER: 0.8,       // genel ses
+  MASTER: 1.0,       // genel ses
   FADE: 0.5,         // katmanlar arası geçiş süresi (saniye)
   // Döngü katmanları: dosya ve en yüksek ses düzeyi
   LOOPS: {
@@ -24,7 +24,7 @@ const SOUND = {
   WATER: { x: 0, y: 340, w: 600, h: 230 },    // liman suyu ve tekneler
 };
 
-let ctx = null, master = null, on = false, loading = null;
+let ctx = null, master = null, on = true, loading = null, notify = () => {};
 const buffers = {}, gains = {};
 let fireworksLevel = 0, screamLevel = 0, fwTimer = null, scTimer = null;
 
@@ -53,8 +53,9 @@ function build() {
   jobs.push(Promise.all(SOUND.BOOMS.map(load)).then(b => { buffers.booms = b; }));
   jobs.push(load(SOUND.SCREAMS).then(b => { buffers.screams = b; }));
   loading = Promise.all(jobs)
-    .then(() => { if (lastMix) apply(); else set("harbour", SOUND.LOOPS.harbour.max * 0.5); })
-    .catch(() => { /* ses yüklenemezse iş sessiz devam eder */ });
+    .then(() => { if (lastMix) apply(); else idle(); notify("ready"); })
+    .catch(() => { notify("error"); /* ses yüklenemezse iş sessiz devam eder */ });
+  notify("loading");
   scheduleFireworks(); scheduleScreams();
 }
 
@@ -109,6 +110,13 @@ function set(id, value) {
 }
 
 let lastMix = null;
+// Kadraj yokken: meydan uzaktan duyulur (liman, kalabalık ve bando hafifçe)
+function idle() {
+  set("harbour", SOUND.LOOPS.harbour.max * 0.6);
+  set("crowd", SOUND.LOOPS.crowd.max * 0.5);
+  set("band", SOUND.LOOPS.band.max * 0.3);
+  set("siren", 0);
+}
 function apply() {
   if (!lastMix) return;
   const { parts, wide, crop } = lastMix;
@@ -145,10 +153,19 @@ export const sound = {
     if (!ctx && on) build();
     if (ctx && ctx.state === "suspended") ctx.resume();
     set("master", on ? SOUND.MASTER : 0);
-    if (on && !lastMix) set("harbour", SOUND.LOOPS.harbour.max * 0.5);
+    if (on && !lastMix) idle();
     return on;
   },
   get on() { return on; },
+  // Test için: çıkan sesin o anki gücü (0 = sessiz)
+  meter() {
+    if (!ctx) return 0;
+    if (!this._an) { this._an = ctx.createAnalyser(); master.connect(this._an); }
+    const d = new Float32Array(this._an.fftSize); this._an.getFloatTimeDomainData(d);
+    return Math.round(Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length) * 1000) / 1000;
+  },
+  // Ses durumunu bildirir: "loading", "ready" ya da "error" (düğmenin yazısı için)
+  onStatus(fn) { notify = fn; },
   // Test ve sunum için: katmanların o anki ses düzeyleri
   levels() { return Object.fromEntries(Object.entries(gains).map(([k, g]) => [k, Math.round(g.gain.value * 100) / 100])); },
 };

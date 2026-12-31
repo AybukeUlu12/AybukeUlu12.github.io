@@ -9,10 +9,10 @@ export const SCENE_W = 1536;
 export const SCENE_H = 864;
 
 // Hangi fotoğraf kullanılıyor (iki aday var: 1 ve 2).
-export const PHOTO = 2;
+export const PHOTO = 3;
 
 // tone: haberi hangi yöne ittiği (eksi = sıcak / kutlama, artı = alarm)
-const ZONES_BY_PHOTO = { // 1 = first candidate (not chosen, kept in process/), 2 = chosen photo
+const ZONES_BY_PHOTO = { // 1 = first candidate (not chosen), 2 = chosen illustration, 3 = the same scene as a realistic photo (ChatGPT); all kept in process/
   1: [
     { id: "fireworks", x: 20,   y: 0,   w: 450,  h: 370, tone: -2.0 },
     { id: "crowd",     x: 0,    y: 330, w: 1080, h: 534, tone: -1.0 },
@@ -29,6 +29,7 @@ const ZONES_BY_PHOTO = { // 1 = first candidate (not chosen, kept in process/), 
     { id: "running",   x: 1180, y: 470, w: 356,  h: 394, tone: 1.2 },
   ],
 };
+ZONES_BY_PHOTO[3] = ZONES_BY_PHOTO[2]; // same composition, so the same zones
 export const ZONES = ZONES_BY_PHOTO[PHOTO];
 export const PHOTO_SRC = `img/harbour-${PHOTO}.jpg`;
 

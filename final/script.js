@@ -4,8 +4,8 @@
 //       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=5";
-import { sound } from "./sound.js?v=5";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=7";
+import { sound } from "./sound.js?v=7";
 window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
@@ -404,10 +404,29 @@ document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click"
 document.querySelectorAll("[data-witness]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("witness", b.dataset.witness); }));
 document.querySelectorAll("[data-lead]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("lead", b.dataset.lead); }));
 document.documentElement.style.setProperty("--photo", `url(${PHOTO_SRC})`); // blurred photo behind the newsroom
+// Ses: açık başlar, sayfaya ilk dokunuşta çalmaya başlar (tarayıcılar sesi bir dokunuştan önce başlatmaz)
+let soundState = "waiting";
+function soundLabel() {
+  const b = $("soundBtn");
+  b.setAttribute("aria-pressed", String(sound.on));
+  b.textContent = !sound.on ? "♪ Sound off"
+    : soundState === "loading" ? "♪ Loading sound…"
+    : soundState === "error" ? "♪ Sound unavailable"
+    : soundState === "waiting" ? "♪ Sound on · touch the photo" : "♪ Sound on";
+}
+sound.onStatus(st => { soundState = st; soundLabel(); });
+function firstTouch(e) {
+  if (e.target.closest && e.target.closest("#soundBtn")) return; // düğmenin kendisi aşağıda ele alınıyor
+  document.removeEventListener("pointerdown", firstTouch); document.removeEventListener("keydown", firstTouch);
+  if (sound.on) { sound.start(); renderDesk(); }
+}
+document.addEventListener("pointerdown", firstTouch);
+document.addEventListener("keydown", firstTouch);
 $("soundBtn").addEventListener("click", () => {
-  const on = sound.toggle();
-  $("soundBtn").setAttribute("aria-pressed", String(on));
-  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
-  if (on) { sound.start(); renderDesk(); }
+  if (soundState === "waiting" && sound.on) sound.start(); // ilk tıklama sesi başlatır, kapatmaz
+  else sound.toggle();
+  if (sound.on) { sound.start(); renderDesk(); }
+  soundLabel();
 });
+soundLabel();
 render();
