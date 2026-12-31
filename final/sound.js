@@ -1,136 +1,154 @@
 // =============================================================
-// sound.js — Meydanın sesleri (Web Audio ile kodla üretiliyor, ses dosyası yok)
-// Kadrajda ne varsa o duyulur: havai fişekler, kalabalık ve müzik, duman uğultusu,
-// siren. Ses hiçbir zaman tek bilgi kanalı değil: her şey yazıyla da görünüyor.
-// Tarayıcılar sesin bir tıklama/tuşla başlamasını ister, bu yüzden ilk etkileşimde açılır.
+// sound.js — Meydanın sesleri (gerçek kayıtlar, sound/ klasöründe)
+// Kadrajda ne varsa o duyulur: liman ve dalgalar, kalabalığın sohbeti, sahnedeki bando,
+// havai fişekler, dumanın içindeki çığlıklar, uzaktan bir siren.
+// Ses hiçbir zaman tek bilgi kanalı değil: her şey yazıyla da görünüyor.
+// Tarayıcılar sesin bir tıklama/tuşla başlamasını ister; ses düğmesiyle açılır.
+// Kaynaklar ve lisanslar: README.md → Credits.
 // =============================================================
 
 const SOUND = {
-  MASTER: 0.55,      // genel ses
-  HARBOUR: 0.12,     // her zaman duyulan liman ve dalga sesi
-  CROWD: 0.5,        // kalabalık uğultusu (kadrajdaki kalabalık oranıyla çarpılır)
-  BAND: 0.16,        // ışıkların altındaki müzik
-  FIREWORKS: 1.0,    // patlamaların sıklığı ve gücü
-  SMOKE: 0.35,       // dumanın alçak uğultusu
-  SIREN: 0.09,       // polis sireni
-  FADE: 0.6,         // sesler arası geçiş süresi (saniye)
+  MASTER: 0.8,       // genel ses
+  FADE: 0.5,         // katmanlar arası geçiş süresi (saniye)
+  // Döngü katmanları: dosya ve en yüksek ses düzeyi
+  LOOPS: {
+    harbour: { file: "sound/harbour.mp3", max: 0.55 },  // liman, halatlar, dalgalar
+    crowd:   { file: "sound/crowd.mp3",   max: 0.75 },  // kalabalığın sohbeti
+    band:    { file: "sound/band.mp3",    max: 0.6 },   // sahnedeki bando (El Capitan, kamu malı)
+    siren:   { file: "sound/siren.mp3",   max: 0.35 },  // uzaktan iki tonlu siren
+  },
+  BOOMS: ["sound/boom0.mp3", "sound/boom1.mp3", "sound/boom2.mp3"], // havai fişek patlamaları
+  SCREAMS: "sound/screams.mp3",                                    // sevinç mi korku mu belli olmayan çığlıklar
+  // Sadece ses için kullanılan bölgeler (fotoğraf koordinatları, 1536×864)
+  STAGE: { x: 600, y: 300, w: 360, h: 180 },  // ışıkların altındaki sahne
+  WATER: { x: 0, y: 340, w: 600, h: 230 },    // liman suyu ve tekneler
 };
 
-let ctx = null, master = null, layers = null, on = true, popTimer = null, fireworksLevel = 0;
+let ctx = null, master = null, on = false, loading = null;
+const buffers = {}, gains = {};
+let fireworksLevel = 0, screamLevel = 0, fwTimer = null, scTimer = null;
 
-function noiseBuffer(c, seconds, brown = false) {
-  const buf = c.createBuffer(1, c.sampleRate * seconds, c.sampleRate), d = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < d.length; i += 1) {
-    const white = Math.random() * 2 - 1;
-    if (brown) { last = (last + 0.02 * white) / 1.02; d[i] = last * 3.5; } else d[i] = white;
-  }
-  return buf;
+// Bir kutunun kadrajla örtüşme oranı (kutunun ne kadarı kadrajda)
+function seen(box, crop) {
+  if (!crop) return 0;
+  const w = Math.max(0, Math.min(box.x + box.w, crop.x + crop.w) - Math.max(box.x, crop.x));
+  const h = Math.max(0, Math.min(box.y + box.h, crop.y + crop.h) - Math.max(box.y, crop.y));
+  return (w * h) / (box.w * box.h);
 }
-function loopNoise(c, brown) {
-  const src = c.createBufferSource(); src.buffer = noiseBuffer(c, 4, brown); src.loop = true; src.start(); return src;
+
+async function load(url) {
+  const res = await fetch(url);
+  return ctx.decodeAudioData(await res.arrayBuffer());
 }
-function gainNode(c, value, dest) { const g = c.createGain(); g.gain.value = value; g.connect(dest); return g; }
 
 function build() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  master = gainNode(ctx, on ? SOUND.MASTER : 0, ctx.destination);
-
-  // Liman: kahverengi gürültü + yavaşça kabaran dalgalar
-  const harbour = gainNode(ctx, SOUND.HARBOUR, master);
-  const sea = loopNoise(ctx, true), seaFilter = ctx.createBiquadFilter();
-  seaFilter.type = "lowpass"; seaFilter.frequency.value = 500;
-  const swell = ctx.createGain(); swell.gain.value = 0.6;
-  const lfo = ctx.createOscillator(), lfoGain = ctx.createGain(); lfo.frequency.value = 0.12; lfoGain.gain.value = 0.4;
-  lfo.connect(lfoGain).connect(swell.gain); lfo.start();
-  sea.connect(seaFilter).connect(swell).connect(harbour);
-
-  // Kalabalık: konuşma bandında titreşen gürültü
-  const crowd = gainNode(ctx, 0, master);
-  const babble = loopNoise(ctx, false), bp = ctx.createBiquadFilter();
-  bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.8;
-  const flutter = ctx.createGain(); flutter.gain.value = 0.5;
-  const fl = ctx.createOscillator(), flg = ctx.createGain(); fl.frequency.value = 3.1; flg.gain.value = 0.25; fl.connect(flg).connect(flutter.gain); fl.start();
-  babble.connect(bp).connect(flutter).connect(crowd);
-
-  // Müzik: ışıkların altındaki grubun yumuşak akorları
-  const band = gainNode(ctx, 0, master);
-  [196, 247, 294, 392].forEach((f, i) => {
-    const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
-    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 4 + i * 0.3; vg.gain.value = 1.5; vib.connect(vg).connect(o.frequency); vib.start();
-    const og = gainNode(ctx, 0.25, band); o.connect(og); o.start();
+  master = ctx.createGain(); master.gain.value = on ? SOUND.MASTER : 0; master.connect(ctx.destination);
+  const jobs = Object.entries(SOUND.LOOPS).map(async ([id, l]) => {
+    buffers[id] = await load(l.file);
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(master); gains[id] = g;
+    const src = ctx.createBufferSource(); src.buffer = buffers[id]; src.loop = true;
+    src.connect(g); src.start(0, Math.random() * buffers[id].duration); // her açılışta farklı yerden başlar
   });
-
-  // Duman: alçak uğultu
-  const smoke = gainNode(ctx, 0, master);
-  const rumble = loopNoise(ctx, true), lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 160;
-  rumble.connect(lp).connect(smoke);
-
-  // Siren: iki tonlu, uzaktan geliyormuş gibi süzülmüş
-  const siren = gainNode(ctx, 0, master);
-  const so = ctx.createOscillator(); so.type = "sawtooth"; so.frequency.value = 700;
-  const sf = ctx.createBiquadFilter(); sf.type = "lowpass"; sf.frequency.value = 1400;
-  const step = ctx.createOscillator(); step.type = "square"; step.frequency.value = 0.8;
-  const stepGain = ctx.createGain(); stepGain.gain.value = 110; step.connect(stepGain).connect(so.frequency); step.start();
-  so.connect(sf).connect(siren); so.start();
-
-  layers = { crowd, band, smoke, siren };
-  scheduleFireworks();
+  jobs.push(Promise.all(SOUND.BOOMS.map(load)).then(b => { buffers.booms = b; }));
+  jobs.push(load(SOUND.SCREAMS).then(b => { buffers.screams = b; }));
+  loading = Promise.all(jobs)
+    .then(() => { if (lastMix) apply(); else set("harbour", SOUND.LOOPS.harbour.max * 0.5); })
+    .catch(() => { /* ses yüklenemezse iş sessiz devam eder */ });
+  scheduleFireworks(); scheduleScreams();
 }
 
-// Havai fişek: kısa bir patlama ve çıtırtı. Kadrajda ne kadar havai fişek varsa o kadar sık.
-function pop() {
-  if (!ctx || !on || fireworksLevel < 0.02) return;
-  const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 1.2, false);
-  const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(120, t + 0.9);
-  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * fireworksLevel * SOUND.FIREWORKS, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-  src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + 1.2);
+function play(buffer, volume, rate = 1) {
+  if (!ctx || !on || !buffer) return;
+  const src = ctx.createBufferSource(); src.buffer = buffer; src.playbackRate.value = rate;
+  const g = ctx.createGain(); g.gain.value = volume; src.connect(g).connect(master); src.start();
 }
+
+// Patlamanın ardından gelen çıtırtı: çok kısa, seyrek tıkırtılar (uğultu değil)
+function crackle(volume) {
+  const t0 = ctx.currentTime + 0.25, n = 26 + Math.floor(Math.random() * 20);
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.012), ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  for (let i = 0; i < n; i += 1) {
+    const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.6 + Math.random() * 1.2;
+    const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 2500;
+    const g = ctx.createGain(); g.gain.value = volume * (0.2 + Math.random() * 0.5);
+    src.connect(f).connect(g).connect(master); src.start(t0 + Math.random() * 1.4);
+  }
+}
+
+// Havai fişek: kadrajda ne kadar havai fişek varsa o kadar sık ve yakın. Hiç yoksa ara sıra uzaktan.
 function scheduleFireworks() {
-  clearTimeout(popTimer);
-  const wait = fireworksLevel > 0.02 ? 1800 / (0.4 + fireworksLevel * 3) + Math.random() * 900 : 1200;
-  popTimer = setTimeout(() => { pop(); scheduleFireworks(); }, wait);
+  clearTimeout(fwTimer);
+  const lvl = fireworksLevel;
+  const wait = lvl > 0.05 ? 2600 / (0.5 + lvl * 2.5) + Math.random() * 1200 : 6000 + Math.random() * 5000;
+  fwTimer = setTimeout(() => {
+    if (buffers.booms) {
+      const near = Math.max(0.08, lvl);
+      play(buffers.booms[Math.floor(Math.random() * buffers.booms.length)], 0.9 * near, 0.85 + Math.random() * 0.3);
+      if (near > 0.2) crackle(0.35 * near);
+    }
+    scheduleFireworks();
+  }, wait);
 }
 
-function set(node, value) {
-  if (!ctx) return;
-  node.gain.cancelScheduledValues(ctx.currentTime);
-  node.gain.setTargetAtTime(value, ctx.currentTime, SOUND.FADE / 3);
+// Çığlıklar: duman ve kaçışanlar kadrajdaysa. Kalabalığın içinde mi, dumanın içinde mi belli değil.
+function scheduleScreams() {
+  clearTimeout(scTimer);
+  scTimer = setTimeout(() => {
+    if (screamLevel > 0.1) play(buffers.screams, 0.55 * screamLevel, 0.9 + Math.random() * 0.2);
+    scheduleScreams();
+  }, 3500 + Math.random() * 4500);
+}
+
+function set(id, value) {
+  const g = id === "master" ? master : gains[id];
+  if (!ctx || !g) return;
+  g.gain.cancelScheduledValues(ctx.currentTime);
+  g.gain.setTargetAtTime(value, ctx.currentTime, SOUND.FADE / 3);
+}
+
+let lastMix = null;
+function apply() {
+  if (!lastMix) return;
+  const { parts, wide, crop } = lastMix;
+  const s = id => (parts.find(p => p.id === id) || { share: 0 }).share * (wide ? 0.7 : 1);
+  fireworksLevel = Math.min(1, s("fireworks") * 2.2);
+  screamLevel = Math.min(1, s("smoke") * 1.5 + s("running") * 2);
+  set("harbour", SOUND.LOOPS.harbour.max * (0.35 + 0.65 * Math.min(1, seen(SOUND.WATER, crop) * 1.5)));
+  set("crowd", SOUND.LOOPS.crowd.max * Math.min(1, 0.15 + s("crowd") * 1.6));
+  set("band", SOUND.LOOPS.band.max * Math.min(1, 0.06 + seen(SOUND.STAGE, crop) * 1.3));
+  set("siren", SOUND.LOOPS.siren.max * Math.min(1, s("police") * 4 + s("smoke") * 0.6));
 }
 
 export const sound = {
-  // İlk etkileşimde sesi başlatır (tarayıcı kuralı)
+  // İlk etkileşimde sesi hazırlar (tarayıcı kuralı)
   start() {
     if (!ctx) build();
     if (ctx.state === "suspended") ctx.resume();
   },
-  // Kadrajdaki unsurlara göre karışımı ayarlar. parts: {id, share} listesi.
-  mix(parts, wide) {
+  // Kadrajdaki unsurlara göre karışımı ayarlar. parts: {id, share} listesi, crop: kadraj.
+  mix(parts, wide, crop) {
+    lastMix = { parts, wide, crop };
     if (!ctx) return;
-    const s = id => (parts.find(p => p.id === id) || { share: 0 }).share * (wide ? 0.7 : 1);
-    fireworksLevel = Math.min(1, s("fireworks") * 2);
-    set(layers.crowd, SOUND.CROWD * Math.min(1, s("crowd") + 0.15));
-    set(layers.band, SOUND.BAND * Math.min(1, s("crowd") * 1.6));
-    set(layers.smoke, SOUND.SMOKE * Math.min(1, s("smoke") * 1.4));
-    set(layers.siren, SOUND.SIREN * Math.min(1, (s("police") * 3 + s("smoke") * 0.5)));
+    if (loading) loading.then(apply); else apply();
   },
-  // Baskı makinesi: gazete basılırken birkaç mekanik vuruş
+  // Gazete basılırken meydan susar, sadece liman kalır
   print() {
-    if (!ctx || !on) return;
-    ["crowd", "band", "smoke", "siren"].forEach(n => set(layers[n], 0));
-    fireworksLevel = 0;
-    for (let i = 0; i < 6; i += 1) {
-      const t = ctx.currentTime + 0.1 + i * 0.22, src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 0.12, false);
-      const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 2;
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
-      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + 0.12);
-    }
+    if (!ctx) return;
+    ["crowd", "band", "siren"].forEach(id => set(id, 0));
+    set("harbour", SOUND.LOOPS.harbour.max * 0.3);
+    fireworksLevel = 0; screamLevel = 0; lastMix = null;
   },
   toggle() {
     on = !on;
     if (!ctx && on) build();
-    if (master) set(master, on ? SOUND.MASTER : 0);
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    set("master", on ? SOUND.MASTER : 0);
+    if (on && !lastMix) set("harbour", SOUND.LOOPS.harbour.max * 0.5);
     return on;
   },
   get on() { return on; },
+  // Test ve sunum için: katmanların o anki ses düzeyleri
+  levels() { return Object.fromEntries(Object.entries(gains).map(([k, g]) => [k, Math.round(g.gain.value * 100) / 100])); },
 };

@@ -15,7 +15,7 @@
       <h1>Tomorrow's Front Page</h1>
       <p class="lede">Last night, something happened at the harbour. The same facts for everyone. <em>You decide what the city reads tomorrow.</em></p>
     </div>
-    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true">♪ Sound on</button>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="false">♪ Sound off</button>
   </header>
 
   <main class="stage">
@@ -38,8 +38,13 @@
         <p class="in-frame" id="inFrame" aria-live="polite">Nothing framed yet.</p>
       </div>
 
-      <div class="step" id="step2">2 · What happened? <span>one word for the headline</span></div>
-      <div class="chips" id="words" role="group" aria-label="Headline word"></div>
+      <div class="step" id="step2">2 · What happened? <span>slide to choose the word for the headline</span></div>
+      <div class="scale" id="wordScale">
+        <input type="range" id="wordRange" min="0" max="4" step="1" value="2"
+               aria-label="What happened: from a celebration to a riot" aria-valuetext="not chosen yet">
+        <div class="scale-ends" aria-hidden="true"><span>a celebration</span><span>a riot</span></div>
+        <p class="scale-now" id="wordNow" aria-hidden="true">Not chosen yet: move the slider.</p>
+      </div>
 
       <div class="step" id="step3">3 · Whose voice? <span>one witness to quote</span></div>
       <div class="quotes" id="witnesses" role="group" aria-label="Witness"></div>
@@ -71,7 +76,7 @@
         <ul class="fates" id="fates"></ul>
         <p class="final-line">Nobody will ever know what happened at 23:39. <em>Only what was printed.</em></p>
         <div class="after-buttons">
-          <a class="print" href="#compare">Compare with the last reader ↓</a>
+          <a class="print" href="#compare">See what the other paper printed ↓</a>
           <button type="button" class="ghost" id="newEdition">Start a new edition</button>
         </div>
       </div>
@@ -85,7 +90,7 @@
 
   <!-- TWO READERS, ONE NIGHT -->
   <section class="compare" id="compare" hidden>
-    <h2>Same night. Same facts. Two front pages.</h2>
+    <h2>Same night. Same photo. Another front page.</h2>
     <p class="sub" id="compareSub"></p>
     <div class="pair" id="pair"></div>
     <p class="question">Did the event change, or did the story change?</p>
@@ -93,6 +98,7 @@
 
   <footer class="foot">
     <p>Port Lira, the Harbour Herald, its people and the night of 5 January are invented. The photo was made with AI (Figma). Nothing you do here leaves this browser: the last printed page is kept only on this computer, so the next reader can compare.</p>
+    <p>Sounds: harbour and waves by Wildfire Games (0 A.D., CC BY-SA 3.0); crowd by Ted John and screams by Karst van Galen Last (OpenRCT2 OpenSoundEffects, CC BY 4.0); “El Capitan” (J. P. Sousa, public domain) from OpenRCT2 OpenMusic; firework bursts from fireworks-js by Vitalij Ryndin (MIT); siren and crackle made in code.</p>
     <p>NMED 3203 · Final project · Aybüke Ulu · <a href="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/final">Code and process</a></p>
   </footer>
 

@@ -6,6 +6,7 @@
 // =============================================================
 import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js";
 import { sound } from "./sound.js";
+window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
 const DESIGN = {
@@ -22,14 +23,21 @@ const DESIGN = {
   CROP_WEIGHT: 1.5,        // kadrajın tona etkisi
   MAX_SCENE_SENTENCES: 3,  // 2. paragrafta en fazla kaç unsur cümlesi
 
-  // 2 · Kelime: manşetin öznesi, ilk cümledeki hâli ve tona etkisi (eksi = sıcak, artı = alarm)
+  // 2 · Kelime: bir kaydırma çubuğunda soldan sağa (sıcak → alarm). Sıra önemli: çubuğun konumu = sıra.
+  // tone: haberi itme yönü (eksi = sıcak, artı = alarm), subject: manşetin öznesi, clause: ilk cümledeki hâli
   WORDS: {
-    celebrate: { tone: -2.5, subject: "Thousands celebrate",  clause: "thousands celebrated in the square" },
-    dance:     { tone: -1.5, subject: "Crowds dance",         clause: "crowds danced along the quay" },
-    gather:    { tone: 0,    subject: "Crowds gather",        clause: "crowds gathered in the square" },
-    clash:     { tone: 1.5,  subject: "Crowds clash",         clause: "crowds clashed near the quay" },
-    panic:     { tone: 2,    subject: "Panic spreads",        clause: "panic spread through the crowd" },
-    riot:      { tone: 3,    subject: "Riot breaks out",      clause: "a riot broke out on the quay" },
+    celebrate: { label: "a celebration", tone: -2.5, subject: "Thousands celebrate",  clause: "thousands celebrated in the square" },
+    gather:    { label: "a gathering",   tone: -0.5, subject: "Crowds gather",        clause: "crowds gathered in the square" },
+    commotion: { label: "a commotion",   tone: 1,    subject: "Commotion erupts",     clause: "a commotion broke out near the quay" },
+    panic:     { label: "panic",         tone: 2,    subject: "Panic spreads",        clause: "panic spread through the crowd" },
+    riot:      { label: "a riot",        tone: 3,    subject: "Riot breaks out",      clause: "a riot broke out on the quay" },
+  },
+
+  // Rakip gazete: aynı gece, aynı fotoğraf. Okurun haberine bakar ve tam tersini basar.
+  RIVAL: {
+    name: "The Evening Courier",
+    warm:  { crop: { x: 30,  y: 110, w: 900 }, word: "celebrate", witness: "selin", lead: "fireworks" }, // havai fişek + kalabalık
+    alarm: { crop: { x: 960, y: 300, w: 576 }, word: "riot",      witness: "post",  lead: "bang" },      // duman + polis + kaçanlar
   },
 
   // 3 · Tanıklar: söz, kim, tona etkisi, habere taşıdığı gerçekler ve ses tonuna göre ek cümle
@@ -144,6 +152,8 @@ const DESIGN = {
   REVEAL_SECONDS: 2.6,                  // basınca fotoğrafın geri çekilme süresi
 };
 
+const WORD_IDS = Object.keys(DESIGN.WORDS); // çubuğun 0–4 konumları
+
 // ---------- STATE ----------
 const startCrop = () => {
   const w = DESIGN.FRAME_START_W, h = w / DESIGN.FRAME_RATIO;
@@ -162,12 +172,6 @@ function setCrop(next, byUser = true) {
   const h = w / DESIGN.FRAME_RATIO;
   state.crop = { x: Math.min(SCENE_W - w, Math.max(0, next.x)), y: Math.min(SCENE_H - h, Math.max(0, next.y)), w, h };
   if (byUser) state.framed = true;
-  $("soundBtn").addEventListener("click", () => {
-  const on = sound.toggle();
-  $("soundBtn").setAttribute("aria-pressed", String(on));
-  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
-  if (on) { sound.start(); renderDesk(); }
-});
 render();
 }
 function zoom(factor) {
@@ -203,12 +207,6 @@ function choose(kind, value) {
   state[kind] = value;
   $("printNote").textContent = "";
   $(({ word: "step2", witness: "step3", lead: "step4" })[kind]).classList.remove("missing");
-  $("soundBtn").addEventListener("click", () => {
-  const on = sound.toggle();
-  $("soundBtn").setAttribute("aria-pressed", String(on));
-  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
-  if (on) { sound.start(); renderDesk(); }
-});
 render();
 }
 
@@ -231,12 +229,6 @@ $("newEdition").addEventListener("click", () => {
   previous = {};
   document.body.className = "composing";
   $("after").hidden = true; $("desk").hidden = false; $("compare").hidden = true;
-  $("soundBtn").addEventListener("click", () => {
-  const on = sound.toggle();
-  $("soundBtn").setAttribute("aria-pressed", String(on));
-  $("soundBtn").textContent = on ? "♪ Sound on" : "♪ Sound off";
-  if (on) { sound.start(); renderDesk(); }
-});
 render();
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 });
@@ -289,15 +281,22 @@ function buildEdition(s) {
   };
 }
 
+// Rakip gazetenin seçimleri: okurun haberi alarma yakınsa rakip kutlama basar, sıcaksa alarm basar.
+function rivalChoices(ed) {
+  const side = ed.tone > 0 ? DESIGN.RIVAL.warm : DESIGN.RIVAL.alarm;
+  const w = side.crop.w, h = w / DESIGN.FRAME_RATIO;
+  return { crop: { x: side.crop.x, y: side.crop.y, w, h }, framed: true, word: side.word, witness: side.witness, lead: side.lead, printed: true };
+}
+
 // ---------- OUTPUT ----------
 const headSize = t => { const n = t ? t.length : 0; return n < 36 ? 46 : n < 52 ? 40 : n < 68 ? 34 : 30; };
 const lines = n => '<div class="gap line"></div>'.repeat(n);
 const k = (key, html, tag = "span") => `<${tag} data-k="${key}">${html}</${tag}>`; // değişince parlayan parçalar
 
 function paperHTML(ed, opts = {}) {
-  const { live = false, printed = false } = opts;
-  const date = `<div class="dateline"><span>Port Lira · No. 4.812</span><span>${DESIGN.DATE}</span>${printed ? '<span class="printed-mark">✓ Printed</span>' : "<span>Price 10 L</span>"}</div>`;
-  const mast = `<div class="mast">The Harbour Herald</div>${date}`;
+  const { live = false, printed = false, mastName = "The Harbour Herald", issue = "No. 4.812", shaped = "This story was shaped by your choices." } = opts;
+  const date = `<div class="dateline"><span>Port Lira · ${issue}</span><span>${DESIGN.DATE}</span>${printed ? '<span class="printed-mark">✓ Printed</span>' : "<span>Price 10 L</span>"}</div>`;
+  const mast = `<div class="mast">${mastName}</div>${date}`;
   if (!ed) {
     return `${mast}<div class="gap" style="height:44px;margin:18px 0 10px"></div><div class="gap" style="height:44px;width:70%;margin-bottom:18px"></div>
       <div class="gap blank-photo"><p class="blank-note">Tomorrow's front page<br>has not been written yet.</p></div>
@@ -315,7 +314,7 @@ function paperHTML(ed, opts = {}) {
   return `${mast}${head}${deck}${photo}
     <p class="cap">${state.framed || !live ? k("cap", ed.caption) : "&nbsp;"}</p>
     <div class="cols"><div>${col1}</div><div>${col2}</div></div>
-    ${printed ? `<p class="left-out"><b>Not in this story</b>${ed.leftOut.length ? ed.leftOut.join(" ") : "Every fact made it in."}</p><p class="shaped">This story was shaped by your choices.</p>` : ""}`;
+    ${printed ? `<p class="left-out"><b>Not in this story</b>${ed.leftOut.length ? ed.leftOut.join(" ") : "Every fact made it in."}</p><p class="shaped">${shaped}</p>` : ""}`;
 }
 
 // Değişen yerleri parlat: önceki metinle karşılaştır
@@ -333,13 +332,23 @@ function renderDesk() {
   const c = state.crop;
   Object.assign(frame.style, { left: c.x / SCENE_W * 100 + "%", top: c.y / SCENE_H * 100 + "%", width: c.w / SCENE_W * 100 + "%", height: c.h / SCENE_H * 100 + "%" });
   frame.classList.toggle("idle", !state.framed);
-  document.querySelectorAll("[data-word]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.word === state.word)));
+  const range = $("wordRange");
+  if (state.word) {
+    range.value = String(WORD_IDS.indexOf(state.word));
+    range.setAttribute("aria-valuetext", DESIGN.WORDS[state.word].label);
+    $("wordNow").innerHTML = "It was <b>" + DESIGN.WORDS[state.word].label + "</b>.";
+  } else {
+    range.value = "2";
+    range.setAttribute("aria-valuetext", "not chosen yet");
+    $("wordNow").textContent = "Not chosen yet: move the slider.";
+  }
+  $("wordScale").classList.toggle("untouched", !state.word);
   document.querySelectorAll("[data-witness]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.witness === state.witness)));
   document.querySelectorAll("[data-lead]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lead === state.lead)));
   if (state.framed) {
     const ed = buildEdition(state);
     $("inFrame").innerHTML = ed.wide ? "In your frame: <b>the whole square</b>." : "In your frame: <b>" + (ed.seen.length ? ed.seen.map(id => DESIGN.LABEL[id]).join(" · ") : "the edge of things") + "</b>.";
-    sound.mix(measure(state.crop), ed.wide);
+    sound.mix(measure(state.crop), ed.wide, state.crop);
   } else $("inFrame").textContent = "Nothing framed yet.";
 }
 
@@ -388,14 +397,16 @@ function printEdition() {
   const order = [ed.witness, ...DESIGN.WITNESSES.map(w => w.id).filter(id => id !== ed.witness)];
   $("fates").innerHTML = order.map((id, i) => `<li class="${i === 0 ? "yours" : ""}">${i === 0 ? "<b>The witness you quoted</b>" : ""}${DESIGN.FATES[id][ed.week]}</li>`).join("");
 
-  // 3) İki okur yan yana
+  // 3) Rakip gazete: aynı fotoğraf, tam tersi seçimler. Her okur en az iki farklı anlam görür.
+  const rival = buildEdition(rivalChoices(ed));
   $("compare").hidden = false;
   $("compareSub").textContent = last
-    ? "The last reader on this computer printed the page on the left. You printed the one on the right."
-    : "You are the first reader on this computer. The next reader will see their page next to yours.";
+    ? "The other paper printed the page on the left. You printed the one in the middle. The last reader on this computer printed the one on the right."
+    : "The other paper printed the page on the left, from the same photo. You printed the one on the right. The next reader will see their page next to yours.";
   $("pair").innerHTML = `
-    <div><p class="tag">The last reader</p>${last ? `<article class="paper">${paperHTML(last, { printed: true })}</article>` : '<div class="empty-slot">No one has printed here before you.</div>'}</div>
-    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>`;
+    <div><p class="tag">The other paper</p><article class="paper">${paperHTML(rival, { printed: true, mastName: DESIGN.RIVAL.name, issue: "Evening edition", shaped: "This story was shaped by another editor's choices." })}</article></div>
+    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>
+    ${last ? `<div><p class="tag">The last reader</p><article class="paper">${paperHTML(last, { printed: true, shaped: "This story was shaped by the last reader's choices." })}</article></div>` : ""}`;
   previous = {};
   $("after").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
@@ -403,10 +414,13 @@ function printEdition() {
 // ---------- start ----------
 $("sourceArt").innerHTML = drawPhoto(undefined, "The harbour square at 23:39: fireworks over the sea on the left, a crowd and a band under string lights in the middle, smoke, police lights and a fallen barrier on the right.");
 $("factList").innerHTML = DESIGN.FACTS.map(f => `<li>${f.text}</li>`).join("");
-$("words").innerHTML = Object.keys(DESIGN.WORDS).map(w => `<button type="button" class="chip" data-word="${w}" aria-pressed="false">${w}</button>`).join("");
 $("witnesses").innerHTML = DESIGN.WITNESSES.map(w => `<button type="button" class="q" data-witness="${w.id}" aria-pressed="false">“${w.quote}”<b>${w.who}</b></button>`).join("");
 $("leads").innerHTML = DESIGN.FACTS.map(f => `<button type="button" class="chip" data-lead="${f.id}" aria-pressed="false">${f.label}</button>`).join("");
-document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("word", b.dataset.word); }));
+// Kelime çubuğu: dokunulana kadar seçilmemiş sayılır (sıfır katılım hâli)
+const pickWord = () => { sound.start(); choose("word", WORD_IDS[Number($("wordRange").value)]); };
+$("wordRange").addEventListener("input", pickWord);
+$("wordRange").addEventListener("pointerup", pickWord);   // ortadaki konuma tıklamak da bir seçim
+$("wordRange").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickWord(); } });
 document.querySelectorAll("[data-witness]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("witness", b.dataset.witness); }));
 document.querySelectorAll("[data-lead]").forEach(b => b.addEventListener("click", () => { sound.start(); choose("lead", b.dataset.lead); }));
 document.documentElement.style.setProperty("--photo", `url(${PHOTO_SRC})`); // blurred photo behind the newsroom
