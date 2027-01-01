@@ -3,10 +3,17 @@
 // Sıra: DESIGN (kurallar ve metinler) → STATE (durum) → INPUT (girdiler)
 //       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
+//
+// PREMISE'LER (README.md ve RATIONALE.md ile aynı):
+//   AGENCY      — okur neyi değiştirebilir? Kadraj, kelime, tanık ve ilk cümle.
+//                 Kodda: "PREMISE · AGENCY" yazan yerler (INPUT ve RULE).
+//   RECIPROCITY — iş nasıl cevap verir? Manşet anında yeniden yazılır, değişen kelimeler parlar,
+//                 basınca kadrajın dışı açılır, rakip gazete tersini basar, bir hafta sonra şehir değişir.
+//                 Kodda: "PREMISE · RECIPROCITY" yazan yerler (OUTPUT).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=12";
-import { sound } from "./sound.js?v=12";
-window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=13";
+import { sound } from "./sound.js?v=13";
+window.__sound = sound; // test için: tarayıcı konsolunda __sound.levels() ses düzeylerini gösterir
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
 const DESIGN = {
@@ -166,6 +173,8 @@ const $ = id => document.getElementById(id);
 const source = $("source"), frame = $("frame"), paper = $("paper");
 
 // ---------- INPUT ----------
+// PREMISE · AGENCY: okurun elindeki dört karar. Her biri state'i değiştirir, gerisini RULE kurar.
+// 1) Kadraj: okur neyi görecek? (sürükle, ok tuşları, + ve −)
 function setCrop(next, byUser = true) {
   const w = Math.min(DESIGN.FRAME_MAX_W, Math.max(DESIGN.FRAME_MIN_W, next.w));
   const h = w / DESIGN.FRAME_RATIO;
@@ -202,6 +211,7 @@ frame.addEventListener("keydown", e => {
 $("zoomIn").addEventListener("click", () => zoom(DESIGN.ZOOM_STEP));
 $("zoomOut").addEventListener("click", () => zoom(1 / DESIGN.ZOOM_STEP));
 
+// 2–4) Kelime, tanık, ilk cümle: aynı olguları hangi sözcükle, kimin sesiyle, nereden başlayarak anlatacağı
 function choose(kind, value) {
   state[kind] = value;
   $("printNote").textContent = "";
@@ -239,6 +249,8 @@ $("newEdition").addEventListener("click", nextEditor);
 $("nextEditor2").addEventListener("click", nextEditor);
 
 // ---------- RULE: seçimlerden haberi kurmak ----------
+// PREMISE · AGENCY: okurun seçimleri haberin anlamını belirler. Olgular (DESIGN.FACTS) hiç değişmez;
+// değişen, kadrajın içinde kalanlar, kelimenin ve tanığın tonu, ve buna göre seçilen cümlelerdir.
 function measure(crop) {
   const area = crop.w * crop.h;
   return ZONES.map(z => {
@@ -294,6 +306,9 @@ function rivalChoices(ed) {
 }
 
 // ---------- OUTPUT ----------
+// PREMISE · RECIPROCITY: iş her karara cevap verir. Gazete anında yeniden yazılır (render),
+// değişen parçalar parlar (flashChanges), basınca kadrajın dışı açılır, bir hafta sonrası ve
+// rakip gazete gösterilir (printEdition). Okur, sonucu kendi seçiminin yarattığını görür.
 const headSize = t => { const n = t ? t.length : 0; return n < 36 ? 46 : n < 52 ? 40 : n < 68 ? 34 : 30; };
 const lines = n => '<div class="gap line"></div>'.repeat(n);
 const k = (key, html, tag = "span") => `<${tag} data-k="${key}">${html}</${tag}>`; // değişince parlayan parçalar
@@ -324,6 +339,7 @@ function paperHTML(ed, opts = {}) {
 
 // Değişen yerleri parlat: önceki metinle karşılaştır
 let previous = {};
+// PREMISE · RECIPROCITY: son kararla değişen kelimeleri kısa süre vurgular (hareket azaltılmışsa yanıp sönmez)
 function flashChanges(root) {
   if (reduceMotion) return;
   root.querySelectorAll("[data-k]").forEach(el => {
@@ -355,6 +371,8 @@ function render() {
   flashChanges(paper);
 }
 
+// PREMISE · RECIPROCITY: baskıdan sonra işin üç cevabı: (1) okurların hiç görmeyeceği kadraj dışı,
+// (2) bir hafta sonra şehir ve tanıklar, (3) aynı fotoğraftan tersini basan rakip gazete.
 function printEdition() {
   const ed = buildEdition(state);
   state.printed = true;

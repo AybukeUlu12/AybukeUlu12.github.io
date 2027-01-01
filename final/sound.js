@@ -116,6 +116,7 @@ function idle() {
   target.band = SOUND.LOOPS.band.max * 0.3;
   target.siren = 0;
 }
+// PREMISE · RECIPROCITY: ses de kadraja cevap verir: kadrajda ne varsa o duyulur.
 function apply() {
   if (!lastMix) return;
   const { parts, wide, crop } = lastMix;
