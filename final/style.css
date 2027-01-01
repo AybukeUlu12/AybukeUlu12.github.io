@@ -181,3 +181,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scale-now b { color: var(--gold); }
 .pair .paper .shaped { font-size: 12px; }
 .pair .dateline { font-size: 8.5px; letter-spacing: 0.06em; }
+
+/* Sıradaki editör */
+.turn-note { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--gold); background: rgba(233, 182, 74, 0.1); font: 600 14px "Ui"; color: #f1ebdf; }
+.next-wrap { text-align: center; margin: 18px 0 0; }
+.pair.three { grid-template-columns: repeat(auto-fit, minmax(280px, 410px)); gap: 28px; }

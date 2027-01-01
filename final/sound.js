@@ -11,12 +11,12 @@
 // =============================================================
 
 const SOUND = {
-  STEP: 0.08,        // her 50 ms'de ses düzeyinin hedefe yaklaşma oranı (yumuşak geçiş)
+  STEP: 0.3,         // her 50 ms'de ses düzeyinin hedefe yaklaşma oranı: yaklaşık 0,3 sn'de geçiş biter
   LOOPS: {           // sürekli çalan katmanlar: dosya ve en yüksek ses düzeyi (0–1)
     harbour: { file: "sound/harbour.mp3", max: 0.55 },  // liman, halatlar, dalgalar
     crowd:   { file: "sound/crowd.mp3",   max: 0.8 },   // kalabalığın sohbeti
     band:    { file: "sound/band.mp3",    max: 0.65 },  // sahnedeki bando (El Capitan, kamu malı)
-    siren:   { file: "sound/siren.mp3",   max: 0.4 },   // uzaktan iki tonlu siren
+    siren:   { file: "sound/siren.mp3",   max: 0.75 },  // uzaktan iki tonlu siren
   },
   BOOMS: ["sound/boom0.mp3", "sound/boom1.mp3", "sound/boom2.mp3"], // havai fişek patlamaları
   SCREAMS: ["sound/screams.mp3", "sound/screams.mp3"],             // sevinç mi korku mu belli olmayan çığlıklar
@@ -73,7 +73,7 @@ function wakeAll() {
 function fade() {
   Object.keys(loops).forEach(id => {
     const goal = on ? target[id] : 0;
-    now[id] += (goal - now[id]) * (goal > now[id] ? SOUND.STEP * 1.5 : SOUND.STEP);
+    now[id] += (goal - now[id]) * SOUND.STEP;
     if (Math.abs(goal - now[id]) < 0.003) now[id] = goal;
     const a = loops[id];
     if (volumeWorks) a.volume = Math.max(0, Math.min(1, now[id]));
@@ -103,9 +103,9 @@ function scheduleFireworks() {
 function scheduleScreams() {
   clearTimeout(scTimer);
   scTimer = setTimeout(() => {
-    if (screamLevel > 0.1) playOne(screams, 0.7 * screamLevel);
+    if (screamLevel > 0.1) playOne(screams, Math.min(1, 0.95 * screamLevel + 0.15));
     scheduleScreams();
-  }, 3500 + Math.random() * 4500);
+  }, screamLevel > 0.3 ? 1600 + Math.random() * 1600 : 3500 + Math.random() * 4500); // koşuşanlar kadrajdaysa daha sık
 }
 
 let lastMix = null;
@@ -120,12 +120,20 @@ function apply() {
   if (!lastMix) return;
   const { parts, wide, crop } = lastMix;
   const s = id => (parts.find(p => p.id === id) || { share: 0 }).share * (wide ? 0.7 : 1);
+  const fwBefore = fireworksLevel, scBefore = screamLevel;
   fireworksLevel = Math.min(1, s("fireworks") * 2.2);
   screamLevel = Math.min(1, s("smoke") * 1.5 + s("running") * 2);
+  // Kadraj yeni geldiyse beklemeden çal: havai fişeğe dönünce patlama, dumana dönünce çığlık hemen gelir
+  if (started && fireworksLevel > 0.2 && fwBefore <= 0.2) { clearTimeout(fwTimer); fwTimer = setTimeout(() => { playOne(booms, 0.9 * fireworksLevel); scheduleFireworks(); }, 200); }
+  if (started && screamLevel > 0.2 && scBefore <= 0.2) { clearTimeout(scTimer); scTimer = setTimeout(() => { playOne(screams, 0.7 * screamLevel); scheduleScreams(); }, 300); }
   target.harbour = SOUND.LOOPS.harbour.max * (0.35 + 0.65 * Math.min(1, seen(SOUND.WATER, crop) * 1.5));
-  target.crowd = SOUND.LOOPS.crowd.max * Math.min(1, 0.15 + s("crowd") * 1.6);
-  target.band = SOUND.LOOPS.band.max * Math.min(1, 0.06 + seen(SOUND.STAGE, crop) * 1.3);
-  target.siren = SOUND.LOOPS.siren.max * Math.min(1, s("police") * 4 + s("smoke") * 0.6);
+  const alarm = Math.min(1, s("police") * 5 + s("smoke") * 0.8); // polis ve duman ne kadar kadrajda
+  // Kadrajın odağındaki ses öne çıksın: siren yükselirken müzik ve kalabalık geri çekilir
+  target.crowd = SOUND.LOOPS.crowd.max * Math.min(1, 0.2 + s("crowd") * 2) * (1 - 0.4 * alarm);
+  const stage = seen(SOUND.STAGE, crop);
+  // Sahne kadrajda değilse müzik uzaklaşır, insanların sesi öne çıkar
+  target.band = SOUND.LOOPS.band.max * Math.min(1, 0.06 + stage * 1.3) * (1 - 0.6 * alarm) * (stage < 0.2 ? 0.5 : 1);
+  target.siren = SOUND.LOOPS.siren.max * alarm;
 }
 
 export const sound = {

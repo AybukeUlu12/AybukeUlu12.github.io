@@ -6,7 +6,7 @@
   <title>Tomorrow's Front Page</title>
   <meta name="description" content="Last night, something happened at the harbour. The same facts for everyone. You decide what the city reads tomorrow.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%224%22 fill=%22%23f3ecdd%22/%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-weight=%22bold%22 fill=%22%2316130f%22%3EH%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body class="composing">
   <header class="top">
@@ -21,6 +21,7 @@
   <main class="stage">
     <!-- THE DESK: what the reader does -->
     <section class="desk" id="desk" aria-label="Your desk">
+      <p class="turn-note" id="turnNote" role="status" hidden>The editor before you has printed their page. Same photo, same facts: now it is your turn.</p>
       <details class="facts">
         <summary>The facts <span>— the same for every reader</span></summary>
         <ul id="factList"></ul>
@@ -72,7 +73,7 @@
         <p class="final-line">Nobody will ever know what happened at 23:39. <em>Only what was printed.</em></p>
         <div class="after-buttons">
           <a class="print" href="#compare">See what the other paper printed ↓</a>
-          <button type="button" class="ghost" id="newEdition">Start a new edition</button>
+          <button type="button" class="ghost" id="newEdition">Hand the desk to the next editor →</button>
         </div>
       </div>
     </section>
@@ -85,10 +86,11 @@
 
   <!-- TWO READERS, ONE NIGHT -->
   <section class="compare" id="compare" hidden>
-    <h2>Same night. Same photo. Another front page.</h2>
+    <h2 id="compareTitle">Same night. Same photo. Another front page.</h2>
     <p class="sub" id="compareSub"></p>
     <div class="pair" id="pair"></div>
     <p class="question">Did the event change, or did the story change?</p>
+    <p class="next-wrap"><button type="button" class="print" id="nextEditor2">Hand the desk to the next editor →</button></p>
   </section>
 
   <footer class="foot">
@@ -97,6 +99,6 @@
     <p>NMED 3203 · Final project · Aybüke Ulu · <a href="https://github.com/AybukeUlu12/AybukeUlu12.github.io/tree/main/final">Code and process</a></p>
   </footer>
 
-  <script type="module" src="script.js?v=10"></script>
+  <script type="module" src="script.js?v=12"></script>
 </body>
 </html>

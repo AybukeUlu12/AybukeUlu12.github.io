@@ -4,8 +4,8 @@
 //       → RULE (seçimlerden haberi kurmak) → OUTPUT (gazete, sonrası, karşılaştırma)
 // Kullanıcı hiçbir şey yapmazsa gazete boş kalır (sıfır katılım hâli).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=10";
-import { sound } from "./sound.js?v=10";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=12";
+import { sound } from "./sound.js?v=12";
 window.__sound = sound; // tarayıcı konsolundan ses düzeylerini görmek için
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
@@ -223,14 +223,20 @@ $("print").addEventListener("click", () => {
   }
   printEdition();
 });
-$("newEdition").addEventListener("click", () => {
+// Sıradaki editör: basılan sayfa sadece bu oturumda hatırlanır (yenileyince sıfırlanır, hiçbir şey kaydedilmez)
+let lastPrinted = null, beforeYou = null;
+function nextEditor() {
+  beforeYou = lastPrinted;
+  $("turnNote").hidden = !beforeYou;
   state = freshState();
   previous = {};
   document.body.className = "composing";
   $("after").hidden = true; $("desk").hidden = false; $("compare").hidden = true;
 render();
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-});
+}
+$("newEdition").addEventListener("click", nextEditor);
+$("nextEditor2").addEventListener("click", nextEditor);
 
 // ---------- RULE: seçimlerden haberi kurmak ----------
 function measure(crop) {
@@ -385,10 +391,20 @@ function printEdition() {
   // 3) Rakip gazete: aynı fotoğraf, tam tersi seçimler. Her okur en az iki farklı anlam görür.
   const rival = buildEdition(rivalChoices(ed));
   $("compare").hidden = false;
-  $("compareSub").textContent = "The other paper printed the page on the left, from the same photo and the same facts. You printed the one on the right.";
-  $("pair").innerHTML = `
-    <div><p class="tag">The other paper</p><article class="paper">${paperHTML(rival, { printed: true, mastName: DESIGN.RIVAL.name, issue: "Evening edition", shaped: "This story was shaped by another editor's choices." })}</article></div>
-    <div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>`;
+  const other = `<div><p class="tag">The other paper</p><article class="paper">${paperHTML(rival, { printed: true, mastName: DESIGN.RIVAL.name, issue: "Evening edition", shaped: "This story was shaped by another editor's choices." })}</article></div>`;
+  const mine = `<div><p class="tag">You</p><article class="paper">${paperHTML(ed, { printed: true })}</article></div>`;
+  if (beforeYou) {
+    $("compareTitle").textContent = "Same night. Same photo. Two editors.";
+    $("compareSub").textContent = "The editor before you printed the page on the left. You printed the one in the middle. On the right, the other paper's version of the same night.";
+    $("pair").classList.add("three");
+    $("pair").innerHTML = `<div><p class="tag">The editor before you</p><article class="paper">${paperHTML(beforeYou, { printed: true, shaped: "This story was shaped by the editor before you." })}</article></div>${mine}${other}`;
+  } else {
+    $("compareTitle").textContent = "Same night. Same photo. Another front page.";
+    $("compareSub").textContent = "The other paper printed the page on the left, from the same photo and the same facts. You printed the one on the right. Hand the desk to the next editor to see what they print.";
+    $("pair").classList.remove("three");
+    $("pair").innerHTML = other + mine;
+  }
+  lastPrinted = ed;
   previous = {};
   $("after").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
