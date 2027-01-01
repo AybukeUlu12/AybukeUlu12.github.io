@@ -69,6 +69,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .q b { display: block; font: 600 10px "Ui"; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-style: normal; margin-top: 5px; }
 .q[aria-pressed="true"] { background: var(--cream); color: var(--ink); border-color: var(--cream); }
 .q[aria-pressed="true"] b { color: #7a6f60; }
+.q .tilt { display: block; font: 500 11px "Ui"; font-style: normal; color: #c9a45c; margin-top: 3px; }
+.q .tilt::before { content: "→ "; }
+.q[aria-pressed="true"] .tilt { color: #7a5a14; }
+.how { margin: 18px 0 0; padding: 10px 12px; border: 1px dashed #3d3a44; border-radius: 6px; font: 13px/1.5 "Ui"; color: var(--soft); }
+.how span { display: block; }
+.how b { color: #f3e7cc; font-weight: 600; }
+.how .how-title { display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 3px; }
+.how .how-sum { margin-top: 4px; }
 
 .print { display: inline-flex; gap: 10px; align-items: center; margin-top: 20px; background: var(--gold); color: var(--ink); border: 0; text-decoration: none; font: 800 12px "Ui"; letter-spacing: 0.16em; text-transform: uppercase; padding: 14px 24px; border-radius: 999px; }
 .print:hover { background: #f4c862; }

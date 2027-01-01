@@ -11,8 +11,8 @@
 //                 basınca kadrajın dışı açılır, rakip gazete tersini basar, bir hafta sonra şehir değişir.
 //                 Kodda: "PREMISE · RECIPROCITY" yazan yerler (OUTPUT).
 // =============================================================
-import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=13";
-import { sound } from "./sound.js?v=13";
+import { drawPhoto, ZONES, SCENE_W, SCENE_H, PHOTO_SRC } from "./photo.js?v=14";
+import { sound } from "./sound.js?v=14";
 window.__sound = sound; // test için: tarayıcı konsolunda __sound.levels() ses düzeylerini gösterir
 
 // ---------- DESIGN: bütün kurallar, sayılar ve metin parçaları burada ----------
@@ -49,17 +49,17 @@ const DESIGN = {
 
   // 3 · Tanıklar: söz, kim, tona etkisi, habere taşıdığı gerçekler ve ses tonuna göre ek cümle
   WITNESSES: [
-    { id: "selin",   quote: "It was the most beautiful night this city has had in years.", who: "Selin, 24, student", tone: -1.2, covers: ["singing"],
+    { id: "selin",   quote: "It was the most beautiful night this city has had in years.", tilt: "calms the story", who: "Selin, 24, student", tone: -1.2, covers: ["singing"],
       after: { warm: "She stayed until the last song.", alarm: "She says she left before the smoke reached the square." } },
-    { id: "emma",    quote: "I thought the bang was part of the show.", who: "Emma, a visitor from Lyon", tone: -0.5, covers: ["bang", "fireworks"],
+    { id: "emma",    quote: "I thought the bang was part of the show.", tilt: "a little calmer", who: "Emma, a visitor from Lyon", tone: -0.5, covers: ["bang", "fireworks"],
       after: { warm: "She was still filming when the music started again.", alarm: "Only later did she realise people were running." } },
-    { id: "deniz",   quote: "We were just singing. Then the smoke came.", who: "Deniz, street musician", tone: 0, covers: ["singing", "bang"],
+    { id: "deniz",   quote: "We were just singing. Then the smoke came.", tilt: "keeps it neutral", who: "Deniz, street musician", tone: 0, covers: ["singing", "bang"],
       after: { warm: "His band played on for another hour.", alarm: "His band packed up and left their instruments behind." } },
-    { id: "mert",    quote: "I heard a bang and everyone started running.", who: "Mert, shop owner", tone: 1, covers: ["bang"],
+    { id: "mert",    quote: "I heard a bang and everyone started running.", tilt: "a little more alarming", who: "Mert, shop owner", tone: 1, covers: ["bang"],
       after: { warm: "He says the square calmed down within minutes.", alarm: "He closed his shutters and waited inside." } },
-    { id: "kaya",    quote: "We moved people away from the quay for their safety.", who: "Officer Kaya, Port Lira Police", tone: 1.5, covers: ["police", "barrier"],
+    { id: "kaya",    quote: "We moved people away from the quay for their safety.", tilt: "more alarming", who: "Officer Kaya, Port Lira Police", tone: 1.5, covers: ["police", "barrier"],
       after: { warm: "Officers left the square shortly after midnight.", alarm: "Officers stayed on the quay until the early hours." } },
-    { id: "post",    quote: "Something EXPLODED at the harbour?? Stay away!!", who: "a post shared 4,000 times overnight", tone: 2.2, covers: [],
+    { id: "post",    quote: "Something EXPLODED at the harbour?? Stay away!!", tilt: "much more alarming", who: "a post shared 4,000 times overnight", tone: 2.2, covers: [],
       after: { warm: "By morning, many replies said it was only fireworks.", alarm: "By morning, it had been shared across the country." } },
   ],
 
@@ -119,6 +119,8 @@ const DESIGN = {
     { id: "tense", max: 4,    band: "alarm", week: "closed" },
     { id: "alarm", max: Infinity, band: "alarm", week: "closed" },
   ],
+  // Testten sonra: seçimlerin manşeti nasıl yazdığını gösteren satırda haberin havası
+  MOOD_WORDS: { joy: "a joyful story", warm: "a warm story", mixed: "a mixed story", tense: "a tense story", alarm: "an alarming story" },
   PREFIX: { joy: "A night to remember: ", alarm: "Chaos at the harbour: " },
   DECK: {
     joy:   "Music, lights and a crowd that stayed until midnight.",
@@ -294,7 +296,7 @@ function buildEdition(s) {
     headline, lede, sceneLines, caption, leftOut, seen, wide, mood: mood.id, band, week: mood.week,
     deck: DESIGN.DECK[mood.id], closing: DESIGN.CLOSING[mood.id],
     quote: witness ? witness.quote : null, who: witness ? witness.who : null, witnessAfter: witness ? witness.after[band === "alarm" ? "alarm" : "warm"] : null,
-    crop: { ...s.crop }, word: s.word, witness: s.witness, lead: s.lead, tone: Math.round(tone * 10) / 10,
+    crop: { ...s.crop }, word: s.word, witness: s.witness, lead: s.lead, tone: Math.round(tone * 10) / 10, cropTone,
   };
 }
 
@@ -349,6 +351,20 @@ function flashChanges(root) {
   });
 }
 
+// PREMISE · RECIPROCITY: testten sonra eklendi. Okur manşeti kendisinin yazacağını sandı; bu satır
+// her seçimin habere hangi yönde ittiğini ve manşetin nereden geldiğini yazıyla gösterir.
+const pull = t => (t <= -0.3 ? "calmer" : t >= 0.3 ? "more alarming" : "neutral");
+function howHTML(ed) {
+  const parts = [];
+  if (state.framed) parts.push(`<span>Your frame → <b>${pull(ed.cropTone)}</b></span>`);
+  if (state.word) parts.push(`<span>Your word “${DESIGN.WORDS[state.word].label}” → headline “${DESIGN.WORDS[state.word].subject}…”</span>`);
+  const w = DESIGN.WITNESSES.find(x => x.id === state.witness);
+  if (w) parts.push(`<span>Your witness → <b>${w.tilt}</b></span>`);
+  if (state.lead) parts.push(`<span>Your opening fact → the first sentence</span>`);
+  if (!parts.length) return "Every choice you make rewrites the page.";
+  return "<b class=\"how-title\">How your choices wrote this page</b>" + parts.join("") + `<span class="how-sum">Together: <b>${DESIGN.MOOD_WORDS[ed.mood]}</b></span>`;
+}
+
 function renderDesk() {
   const c = state.crop;
   Object.assign(frame.style, { left: c.x / SCENE_W * 100 + "%", top: c.y / SCENE_H * 100 + "%", width: c.w / SCENE_W * 100 + "%", height: c.h / SCENE_H * 100 + "%" });
@@ -361,6 +377,8 @@ function renderDesk() {
     $("inFrame").innerHTML = ed.wide ? "In your frame: <b>the whole square</b>." : "In your frame: <b>" + (ed.seen.length ? ed.seen.map(id => DESIGN.LABEL[id]).join(" · ") : "the edge of things") + "</b>.";
     sound.mix(measure(state.crop), ed.wide, state.crop);
   } else $("inFrame").textContent = "Nothing framed yet.";
+  const started = state.framed || state.word || state.witness || state.lead;
+  $("how").innerHTML = howHTML(started ? buildEdition(state) : null);
 }
 
 function render() {
@@ -430,7 +448,7 @@ function printEdition() {
 // ---------- start ----------
 $("sourceArt").innerHTML = drawPhoto(undefined, "The harbour square at 23:39: fireworks over the sea on the left, a crowd and a band under string lights in the middle, smoke, police lights and a fallen barrier on the right.");
 $("factList").innerHTML = DESIGN.FACTS.map(f => `<li>${f.text}</li>`).join("");
-$("witnesses").innerHTML = DESIGN.WITNESSES.map(w => `<button type="button" class="q" data-witness="${w.id}" aria-pressed="false">“${w.quote}”<b>${w.who}</b></button>`).join("");
+$("witnesses").innerHTML = DESIGN.WITNESSES.map(w => `<button type="button" class="q" data-witness="${w.id}" aria-pressed="false">“${w.quote}”<b>${w.who}</b><i class="tilt">${w.tilt}</i></button>`).join("");
 $("leads").innerHTML = DESIGN.FACTS.map(f => `<button type="button" class="chip" data-lead="${f.id}" aria-pressed="false">${f.label}</button>`).join("");
 // Kelime düğmeleri: soldan sağa sıcaktan alarma sıralı
 $("words").innerHTML = WORD_IDS.map(w => `<button type="button" class="chip" data-word="${w}" aria-pressed="false">${DESIGN.WORDS[w].label}</button>`).join("");

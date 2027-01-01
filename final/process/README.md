@@ -21,6 +21,8 @@ Images from the design stage, in the order I made them.
 - **`versions/v2-1-zero.jpg`, `v2-2-composed.jpg`, `v2-3-printed.jpg` · Version 2.** The AI harbour photo, a richer story engine (sentence-level changes, the opening fact) and the outside-the-frame reveal.
 - **`versions/v3-1-zero.jpg` … `v3-4-two-editors.jpg` · Final version.** The realistic photo, words as buttons, sound, the realistic "one week later" photos and the comparison between the editor before you, you and the other paper.
 
+- **`versions/v4-how-your-choices.png` · Change after testing.** The new "How your choices wrote this page" box and the witness hints (see `test-notes.md`).
+
 ## 4. Photo candidates
 
 - **`photo-candidates/candidate-1-not-chosen.jpg`** · The first harbour image. Too clearly a celebration, so the frame could not change its meaning.
